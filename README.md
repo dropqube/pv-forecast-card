@@ -1,5 +1,5 @@
 ## 🔆 pv-forecast-card
-A compact and elegant **solar forecast card** for Home Assistant, displaying seven days of PV yield predictions as **animated progress bars**, with **localized weekday labels** and customizable styling.
+A compact and elegant **solar forecast card** for Home Assistant, displaying up to 13 days of PV yield predictions as **animated progress bars**, with **localized weekday labels** and customizable styling.
 
 **Now with full Visual Editor support!** 🎨
 
@@ -30,15 +30,21 @@ The card features a **Full Visual Editor**. You can configure everything directl
 
 | Option | Type | Default | Description |
 |:-----|:-----|:--------|:------------|
-| `entity_today` | string | **Required** | Sensor for today's forecast. |
+| `title` | string | Optional | Card title shown in the header. |
+| `entity_today` | string | Optional* | Sensor for today's forecast. *At least one forecast entity is required. |
 | `entity_tomorrow` | string | Optional | Sensor for tomorrow's forecast. |
-| `entity_day3` to `day13` | string | Optional | Sensors for the following days (up to 14 days total). |
+| `entity_day3` to `entity_day13` | string | Optional | Sensors for the following days (up to 13 days total). |
+| `value_attribute` | string | Optional | Use this attribute as the bar value instead of the state (e.g. a Solcast site id). Falls back to the state if missing or not numeric. Applies to all entities. |
 | `entity_remaining` | string | Optional | Sensor for remaining energy today. |
-| `max_value` | number | `100` | Value (kWh) representing 100% bar width (in `fixed` mode). |
+| `entity_actual_today` | string | Optional | Sensor for the actual production today. |
+| `actual_indicator` | string | `bar` | `bar` (separate row) or `marker` (line inside today's bar). |
+| `actual_label` | string | (localized) | Custom label for the actual row. |
+| `actual_color` | string | `#8e44ad` | Color of the actual bar/marker. |
+| `max_value` | number | `100` | Value (kWh) representing 100% bar width (in `fixed` mode). If a forecast is higher, the scale grows to that value. |
 | `scale_mode` | string | `fixed` | `fixed`, `auto` (globally dynamic), or `daily` (per-row 100%). |
 | `forecast_attribute` | string | Optional | Attribute name to show as a marker on the bar (e.g. `pv_estimate10`). |
 | `attribute_color` | string | `#f39c12` | Color of the attribute marker (Hex). |
-| `display_mode` | string | `weekday` | `weekday`, `date`, or `relative`. |
+| `display_mode` | string | `weekday` | `weekday`, `date`, `date_weekday` (e.g. 12.4. (Sat)), or `relative`. |
 | `weekday_format` | string | `short` | `short` (Mon), `long` (Monday), `narrow` (M). |
 | `date_format` | string | `short` | `short` (12. Jun) or `numeric` (12.6.). |
 | `relative_plus_one` | boolean | `false` | Use `+1d` instead of "Tomorrow" in relative mode. |
@@ -49,13 +55,15 @@ The card features a **Full Visual Editor**. You can configure everything directl
 | `bar_shape` | string | `rounded` | `rounded` (soft edges) or `sharp` (rectangular). |
 | `gradient_fixed` | boolean | `false` | If `true`, the gradient spans 0-100% fixed width. |
 | `animation_duration` | string | `1s` | Duration of the bar filling animation. |
-| `day_column_width` | string | (auto) | Custom width for the day label column (e.g., `3em`). |
+| `day_column_width` | string | (auto) | Custom width for the day label column (e.g., `3em`). YAML only. |
+| `value_font_size` | string | `0.85em` | Font size of the values on the right (e.g. `0.75em`, `12px`). |
+| `day_font_size` | string | (inherit) | Font size of the day labels. |
 | `show_tooltips` | boolean | `false` | Shows details and "last updated" on hover. |
 | `bar_color_start` | string | `#3498db` | Start color of the gradient (Hex). |
 | `bar_color_end` | string | `#2ecc71` | End color of the gradient (Hex). |
 | `remaining_indicator`| string | `bar` | `bar` (separate row) or `marker` (dot inside today's bar). |
 | `remaining_label` | string | (localized) | Custom label for the remaining energy. |
-| `remaining_inverted` | boolean | `false` | If `true`, marker/bar counts down (Right-to-Left). |
+| `remaining_inverted` | boolean | `false` | If `true`, the marker counts down (Right-to-Left). Only affects `remaining_indicator: marker`. |
 | `marker_color` | string | `#2c3e50` | Color of the remaining marker/dot (Hex). |
 | `remaining_color_start` | string | `#999999` | Start color for the remaining bar. |
 | `remaining_color_end` | string | `#cccccc` | End color for the remaining bar. |
@@ -77,6 +85,21 @@ color_thresholds:
   - value: 0
     color: "#e74c3c" # Red
 
+```
+
+#### Example: Solcast second site via attribute (YAML only)
+Each entity can also be written as an object with its own attribute. If the attribute is missing or not numeric, the state is used.
+```yaml
+type: custom:clock-pv-forecast-card
+title: PV Forecast
+entity_today:
+  entity: sensor.solcast_pv_forecast_forecast_today
+  attribute: 01fc_e58d_8bb6_4f7f
+entity_tomorrow:
+  entity: sensor.solcast_pv_forecast_forecast_tomorrow
+  attribute: 01fc_e58d_8bb6_4f7f
+entity_actual_today: sensor.pv_energy_today
+actual_indicator: marker
 ```
 
 ---
@@ -101,15 +124,21 @@ Die Karte verfügt nun über einen **Vollständigen Visuellen Editor**. Alle Ein
 
 | Option | Typ | Standard | Beschreibung |
 |:-----|:-----|:--------|:------------|
-| `entity_today` | string | **Pflicht** | Sensor für die heutige Prognose. |
+| `title` | string | Optional | Kartentitel in der Kopfzeile. |
+| `entity_today` | string | Optional* | Sensor für die heutige Prognose. *Mindestens eine Prognose-Entität ist Pflicht. |
 | `entity_tomorrow` | string | Optional | Sensor für die morgige Prognose. |
-| `entity_day3` bis `day13` | string | Optional | Sensoren für die Folgetage (bis zu 14 Tage). |
+| `entity_day3` bis `entity_day13` | string | Optional | Sensoren für die Folgetage (bis zu 13 Tage). |
+| `value_attribute` | string | Optional | Attribut statt Zustand als Balkenwert (z. B. Solcast-Standort-ID). Fällt auf den Zustand zurück, wenn es fehlt oder keine Zahl ist. Gilt für alle Entitäten. |
 | `entity_remaining` | string | Optional | Sensor für den verbleibenden Ertrag heute. |
-| `max_value` | Zahl | `100` | Maximalwert für 100% Balkenbreite (im `fixed` Modus). |
+| `entity_actual_today` | string | Optional | Sensor für den tatsächlichen Ertrag heute. |
+| `actual_indicator` | string | `bar` | `bar` (eigene Zeile) oder `marker` (Linie im heutigen Balken). |
+| `actual_label` | string | (lokal) | Eigene Beschriftung für den Ist-Wert. |
+| `actual_color` | string | `#8e44ad` | Farbe von Ist-Balken bzw. -Marker. |
+| `max_value` | Zahl | `100` | Maximalwert für 100% Balkenbreite (im `fixed` Modus). Liegt eine Prognose darüber, wächst die Skala mit. |
 | `scale_mode` | string | `fixed` | `fixed`, `auto` (global dynamisch) oder `daily` (pro Zeile 100%). |
 | `forecast_attribute` | string | Optional | Name des Attributs, das als Marker angezeigt werden soll (z.B. `pv_estimate10`). |
 | `attribute_color` | string | `#f39c12` | Farbe des Attribut-Markers (Hex). |
-| `display_mode` | string | `weekday` | `weekday` (Mo), `date` (12.6.), `relative` (Heute). |
+| `display_mode` | string | `weekday` | `weekday` (Mo), `date` (12.6.), `date_weekday` (12.4. (Sa.)), `relative` (Heute). |
 | `weekday_format` | string | `short` | `short` (Mo), `long` (Montag), `narrow` (M). |
 | `date_format` | string | `short` | `short` (12. Jun) oder `numeric` (12.6.). |
 | `relative_plus_one` | boolean | `false` | Nutzt `+1d` statt "Morgen" im Relativ-Modus. |
@@ -120,13 +149,15 @@ Die Karte verfügt nun über einen **Vollständigen Visuellen Editor**. Alle Ein
 | `bar_shape` | string | `rounded` | `rounded` (Abgerundet) oder `sharp` (Rechteckig). |
 | `gradient_fixed` | boolean | `false` | Wenn `true`, spannt der Verlauf über 0-100% Breite. |
 | `animation_duration` | string | `1s` | Dauer der Balken-Animation. |
-| `day_column_width` | string | (auto) | Eigene Breite für die Tages-Spalte (z.B. `3em`). |
+| `day_column_width` | string | (auto) | Eigene Breite für die Tages-Spalte (z.B. `3em`). Nur YAML. |
+| `value_font_size` | string | `0.85em` | Schriftgröße der Werte rechts (z. B. `0.75em`, `12px`). |
+| `day_font_size` | string | (geerbt) | Schriftgröße der Tagesbeschriftung. |
 | `show_tooltips` | boolean | `false` | Zeigt Details beim Mouseover. |
 | `bar_color_start` | string | `#3498db` | Startfarbe des Verlaufs (Hex). |
 | `bar_color_end` | string | `#2ecc71` | Endfarbe des Verlaufs (Hex). |
 | `remaining_indicator` | string | `bar` | `bar` (eigene Zeile) oder `marker` (Punkt im Balken). |
 | `remaining_label` | string | (lokal) | Eigene Beschriftung für den Restwert. |
-| `remaining_inverted` | boolean | `false` | `true` = Countdown-Modus (Rechts nach Links). |
+| `remaining_inverted` | boolean | `false` | `true` = Countdown-Modus (Rechts nach Links). Wirkt nur bei `remaining_indicator: marker`. |
 | `marker_color` | string | `#2c3e50` | Farbe des Restwert-Markers (Hex). |
 | `remaining_color_start` | string | `#999999` | Startfarbe für den Restwert-Balken. |
 | `remaining_color_end` | string | `#cccccc` | Endfarbe für den Restwert-Balken. |

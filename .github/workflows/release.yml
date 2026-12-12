@@ -1,17 +1,24 @@
-name: Release for HACS
+name: HACS validation
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*.*.*'
+  pull_request:
+  workflow_dispatch:
 
 jobs:
-  release:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Validate and release for HACS
-        uses: hacs/action@22.5.0
+      - name: JavaScript syntax check
+        run: node --check clock_pv_forecast_card.js
+
+      - name: HACS validation
+        uses: hacs/action@main
         with:
           category: plugin
