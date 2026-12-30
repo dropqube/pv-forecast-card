@@ -7,7 +7,7 @@ import { fetchActualByHour, fetchHourly, hourlyFromAttributes, isSolcastSite } f
 import { layoutStyles, renderClock, renderCurve, renderHeatmap, renderRange, renderRidge, renderSuns } from './layouts.js';
 import { textsFor } from './translations.js';
 
-const CARD_VERSION = "3.0.1";
+const CARD_VERSION = "3.0.2";
 console.info(`📦 clock-pv-forecast-card v${CARD_VERSION} loaded`);
 
 // Energy units that can be converted into each other.

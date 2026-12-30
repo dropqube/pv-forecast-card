@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.0.2
+
+Only texts, the card works exactly like 3.0.1. The README included in 3.0.1 did not make clear who has to change a setting in Solcast. / Nur Texte, die Karte funktioniert genau wie 3.0.1. In der README von 3.0.1 war nicht klar, wer in Solcast etwas umstellen muss.
+
+> [!IMPORTANT]
+> **Only if you have several Solcast sites and show them separately (site id in `value_attribute`): please change one setting in Solcast.**
+> The views `clock`, `curve`, `heatmap` and `ridge` have needed the attribute **“Detailed by site”** since 3.0.1. It is **off by default**.
+>
+> 1. Open `Settings → Devices & services → Solcast PV Forecast → Configure`.
+> 2. Enable **“Detailed by site”** in addition to the attributes that are already on. “By site” and “Hourly detail” or “Half-hourly detail” have to stay on.
+>
+> Without it, these four views show “No hourly values available for these sensors”. **With only one site, or if you show the total of all sites, you do not have to change anything.** The other views are not affected.
+
+> [!IMPORTANT]
+> **Nur wenn du mehrere Solcast-Standorte hast und sie getrennt anzeigst (Standort-ID in `value_attribute`): Bitte ändere eine Einstellung in Solcast.**
+> Die Ansichten `clock`, `curve`, `heatmap` und `ridge` brauchen seit 3.0.1 das Attribut **„Detailliert nach Standort“**. Es ist **ab Werk ausgeschaltet**.
+>
+> 1. Öffne `Einstellungen → Geräte & Dienste → Solcast PV Forecast → Konfigurieren`.
+> 2. Aktiviere **„Detailliert nach Standort“** zusätzlich zu den bereits aktiven Attributen. „Nach Standort“ und die stündlichen oder halbstündlichen Details müssen aktiv bleiben.
+>
+> Ohne diese Einstellung zeigen die vier Ansichten „Für diese Sensoren gibt es keine Stundenwerte“. **Mit nur einem Standort oder wenn du die Summe aller Standorte anzeigst, musst du nichts umstellen.** Die übrigen Ansichten sind nicht betroffen.
+
 ## 3.0.1
 
 > [!IMPORTANT]
