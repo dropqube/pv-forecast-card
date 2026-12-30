@@ -1,0 +1,276 @@
+{
+  "card": {
+    "best": "Bästa {n} tim",
+    "no_hourly": "Det finns inga timvärden för dessa sensorer",
+    "no_range": "Sensorerna saknar attribut för intervallet",
+    "expected": "förväntas",
+    "now": "Nu",
+    "of": "av",
+    "forecast": "Prognos",
+    "remaining": "Återstår",
+    "last_updated": "Senast uppdaterad",
+    "today": "Idag",
+    "tomorrow": "Imorgon",
+    "error_config": "Konfigurationsfel",
+    "error_entity": "Minst en prognosentitet måste anges",
+    "unavailable": "Otillgänglig",
+    "unknown": "Okänd",
+    "actual": "Faktisk",
+    "config_required": "Konfiguration krävs"
+  },
+  "editor": {
+    "daily": "Med dagsvärden",
+    "hourly": "Med timvärden",
+    "kept": "Du ser bara inställningar som har effekt i den här vyn. Alla andra sparas.",
+    "add_threshold": "Lägg till nivå",
+    "remove_threshold": "Ta bort nivå",
+    "sections": {
+      "sensors": "Sensorer",
+      "labels": "Etiketter",
+      "scale": "Skala",
+      "look": "Utseende",
+      "today": "Produktion och återstående",
+      "advanced": "Avancerat"
+    },
+    "layouts": {
+      "bars": [
+        "Staplar",
+        "En rad per dag. Den klassiska vyn."
+      ],
+      "columns": [
+        "Kolumner",
+        "Dagarna bredvid varandra."
+      ],
+      "ring": [
+        "Ring",
+        "Dagens framsteg, med små ringar för de följande dagarna."
+      ],
+      "range": [
+        "Intervall",
+        "Från låg till hög prognos per dag. Kräver attribut som estimate10 och estimate90 från Solcast."
+      ],
+      "suns": [
+        "Solar",
+        "Ju större sol, desto högre produktion. Mycket kompakt."
+      ],
+      "clock": [
+        "Solklocka",
+        "Idag på en 24-timmarsurtavla med de bästa timmarna. Kräver timvärden."
+      ],
+      "curve": [
+        "Dagskurva",
+        "Prognos och faktisk produktion under dagen. Kräver timvärden."
+      ],
+      "heatmap": [
+        "Värmekarta",
+        "Dagar som rader, timmar som kolumner. Bra för planering. Kräver timvärden."
+      ],
+      "ridge": [
+        "Berg",
+        "Varje dags förlopp som ett berg. Kräver timvärden."
+      ]
+    },
+    "hourly_source": "För Solcast och Open-Meteo finns timvärdena direkt i sensorerna. För andra sensorer frågar kortet deras integration.",
+    "options": {
+      "entity_today": [
+        "Prognos idag"
+      ],
+      "entity_tomorrow": [
+        "Prognos imorgon"
+      ],
+      "entity_day": [
+        "Prognos dag {n}"
+      ],
+      "entity_actual_today": [
+        "Produktion idag",
+        "Energimätare som börjar på 0 varje dag."
+      ],
+      "entity_remaining": [
+        "Återstående prognos idag"
+      ],
+      "title": [
+        "Kortets titel"
+      ],
+      "display_mode": [
+        "Dagsetikett"
+      ],
+      "weekday_format": [
+        "Veckodag"
+      ],
+      "date_format": [
+        "Datum"
+      ],
+      "relative_plus_one": [
+        "Visa \"+1d\" i stället för \"Imorgon\""
+      ],
+      "scale_mode": [
+        "Skalans övre gräns"
+      ],
+      "max_value": [
+        "Maximum",
+        "I sensorernas enhet. Växer vid högre värden."
+      ],
+      "bar_style": [
+        "Färgläggning"
+      ],
+      "bar_color_start": [
+        "Övergång från"
+      ],
+      "bar_color_end": [
+        "Övergång till"
+      ],
+      "gradient_fixed": [
+        "Övergången följer skalan",
+        "Låga värden visar bara den första färgen."
+      ],
+      "forecast_color": [
+        "Prognosens färg"
+      ],
+      "color_thresholds": [
+        "Färgnivåer",
+        "Färgen gäller från detta värde."
+      ],
+      "threshold_value": [
+        "Från"
+      ],
+      "threshold_color": [
+        "Färg"
+      ],
+      "bar_type": [
+        "Fyllning"
+      ],
+      "bar_shape": [
+        "Hörn"
+      ],
+      "best_hours": [
+        "Antal bästa timmar att markera",
+        "0 stänger av markeringen."
+      ],
+      "range_low_attribute": [
+        "Attribut för det låga värdet"
+      ],
+      "range_high_attribute": [
+        "Attribut för det höga värdet"
+      ],
+      "actual_indicator": [
+        "Visa produktionen som"
+      ],
+      "actual_label": [
+        "Etikett för produktionen"
+      ],
+      "actual_color": [
+        "Färg för produktionen"
+      ],
+      "remaining_indicator": [
+        "Visa återstående som"
+      ],
+      "remaining_label": [
+        "Etikett för återstående"
+      ],
+      "remaining_inverted": [
+        "Markören räknar ned"
+      ],
+      "marker_color": [
+        "Markörens färg"
+      ],
+      "remaining_threshold": [
+        "Varna vid detta värde eller lägre",
+        "Tomt: ingen varning."
+      ],
+      "remaining_blink": [
+        "Blinka vid varning"
+      ],
+      "remaining_color_start": [
+        "Återstående stapel från"
+      ],
+      "remaining_color_end": [
+        "Återstående stapel till"
+      ],
+      "remaining_low_color_start": [
+        "Varningsfärg"
+      ],
+      "remaining_low_color_end": [
+        "Varningsfärg till"
+      ],
+      "value_attribute": [
+        "Läs värdet från ett attribut",
+        "Till exempel en Solcast-plats. Tomt: sensorns tillstånd."
+      ],
+      "forecast_attribute": [
+        "Markera ett extra värde",
+        "Attribut som visas som en linje, t.ex. estimate10."
+      ],
+      "show_attribute_value": [
+        "Visa det även som siffra"
+      ],
+      "attribute_color": [
+        "Linjens färg"
+      ],
+      "value_font_size": [
+        "Teckenstorlek för värdena",
+        "Till exempel 0.85em eller 12px."
+      ],
+      "day_font_size": [
+        "Teckenstorlek för dagarna",
+        "Till exempel 1em eller 14px."
+      ],
+      "day_column_width": [
+        "Dagskolumnens bredd",
+        "Till exempel 5em. Tomt: automatiskt."
+      ],
+      "show_tooltips": [
+        "Visa detaljer vid hovring"
+      ],
+      "animation_duration": [
+        "Animationens längd",
+        "Till exempel 1s. 0s stänger av den."
+      ]
+    },
+    "choices": {
+      "display_mode": {
+        "weekday": "Veckodag",
+        "date": "Datum",
+        "date_weekday": "Datum och veckodag",
+        "relative": "Idag, imorgon, +2d"
+      },
+      "weekday_format": {
+        "short": "Kort (mån)",
+        "long": "Lång (måndag)",
+        "narrow": "En bokstav (M)"
+      },
+      "date_format": {
+        "short": "12 juni",
+        "numeric": "12/6"
+      },
+      "scale_mode": {
+        "fixed": "Fast maximum",
+        "auto": "Högsta visade värde",
+        "daily": "Varje dag för sig (full stapel)"
+      },
+      "bar_style": {
+        "gradient": "Färgövergång",
+        "solid": "En färg efter nivå",
+        "tiered": "Alla nivåer i stapeln",
+        "plain": "En färg",
+        "levels": "Efter färgnivå"
+      },
+      "bar_type": {
+        "smooth": "Jämn",
+        "segmented": "Block",
+        "digital": "Fina linjer"
+      },
+      "bar_shape": {
+        "rounded": "Rundade",
+        "sharp": "Raka"
+      },
+      "actual_indicator": {
+        "bar": "Egen rad",
+        "marker": "Linje i dagens stapel"
+      },
+      "remaining_indicator": {
+        "bar": "Egen rad",
+        "marker": "Punkt i dagens stapel"
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { FORECAST_KEYS, LAYOUTS, effectiveConfig } from './constants.js';
 import { ClockPvForecastCardEditor } from './editor.js';
 import { fetchActualByHour, fetchHourly, hourlyFromAttributes } from './hourly.js';
 import { layoutStyles, renderClock, renderCurve, renderHeatmap, renderRange, renderRidge, renderSuns } from './layouts.js';
+import { textsFor } from './translations.js';
 
 const CARD_VERSION = "3.0.0";
 console.info(`📦 clock-pv-forecast-card v${CARD_VERSION} loaded`);
@@ -14,15 +15,6 @@ const ENERGY_UNITS = { Wh: 0.001, kWh: 1, MWh: 1000 };
 
 // Number format settings of the Home Assistant user profile.
 const NUMBER_LOCALES = { comma_decimal: ['en-US', 'en'], decimal_comma: ['de', 'es', 'it'], space_comma: ['fr', 'sv', 'cs'], quote_decimal: ['de-CH'] };
-
-const translations = {
-  en: { best: "Best {n} h", no_hourly: "No hourly values available for these sensors", no_range: "The sensors have no attribute for the range", expected: "expected", now: "Now", of: "of", forecast: "Forecast", remaining: "Remaining", last_updated: "Last updated", today: "Today", tomorrow: "Tomorrow", error_config: "Configuration Error", error_entity: "At least one forecast entity must be defined", unavailable: "Unavailable", unknown: "Unknown", actual: "Actual", config_required: "Configuration is required" },
-  de: { best: "Beste {n} Std.", no_hourly: "Für diese Sensoren gibt es keine Stundenwerte", no_range: "Den Sensoren fehlt das Attribut für die Spannweite", expected: "erwartet", now: "Jetzt", of: "von", forecast: "Prognose", remaining: "Rest", last_updated: "Zuletzt aktualisiert", today: "Heute", tomorrow: "Morgen", error_config: "Konfigurationsfehler", error_entity: "Mindestens eine Prognose-Entität muss definiert sein", unavailable: "Nicht verfügbar", unknown: "Unbekannt", actual: "Ist", config_required: "Konfiguration erforderlich" },
-  fr: { best: "Meilleures {n} h", no_hourly: "Aucune valeur horaire pour ces capteurs", no_range: "Les capteurs n'ont pas d'attribut pour la plage", expected: "attendus", now: "Maintenant", of: "sur", forecast: "Prévisions", remaining: "Restant", last_updated: "Dernière mise à jour", today: "Aujourd'hui", tomorrow: "Demain", error_config: "Erreur de configuration", error_entity: "Au moins une entité de prévision doit être définie", unavailable: "Indisponible", unknown: "Inconnu", actual: "Réel", config_required: "Configuration requise" },
-  es: { best: "Mejores {n} h", no_hourly: "No hay valores por hora para estos sensores", no_range: "Los sensores no tienen atributo para el rango", expected: "previstos", now: "Ahora", of: "de", forecast: "Pronóstico", remaining: "Restante", last_updated: "Última actualización", today: "Hoy", tomorrow: "Mañana", error_config: "Error de configuración", error_entity: "Debe definirse al menos una entidad de pronóstico", unavailable: "No disponible", unknown: "Desconocido", actual: "Real", config_required: "Se requiere configuración" },
-  it: { best: "Migliori {n} h", no_hourly: "Nessun valore orario per questi sensori", no_range: "I sensori non hanno l'attributo per l'intervallo", expected: "previsti", now: "Ora", of: "di", forecast: "Previsione", remaining: "Rimanente", last_updated: "Ultimo aggiornamento", today: "Oggi", tomorrow: "Domani", error_config: "Errore di configurazione", error_entity: "Deve essere definita almeno un'entità di previsione", unavailable: "Non disponibile", unknown: "Sconosciuto", actual: "Effettivo", config_required: "Configurazione richiesta" },
-  nl: { best: "Beste {n} uur", no_hourly: "Geen uurwaarden voor deze sensoren", no_range: "De sensoren hebben geen attribuut voor de bandbreedte", expected: "verwacht", now: "Nu", of: "van", forecast: "Verwachting", remaining: "Resterend", last_updated: "Laatst bijgewerkt", today: "Vandaag", tomorrow: "Morgen", error_config: "Configuratiefout", error_entity: "Ten minste één prognose-entiteit moet worden gedefinieerd", unavailable: "Niet beschikbaar", unknown: "Onbekend", actual: "Werkelijk", config_required: "Configuratie vereist" }
-};
 
 class ClockPvForecastCard extends LitElement {
   static properties = { hass: {}, config: {}, _refresh: { state: true } };
@@ -124,9 +116,7 @@ class ClockPvForecastCard extends LitElement {
   }
 
   _localize(key) {
-    const lang = this.hass?.locale?.language || 'en';
-    const dict = translations[lang] || translations[lang.split('-')[0]] || translations['en'];
-    return dict[key] || translations['en'][key];
+    return textsFor(this.hass?.locale?.language).card[key];
   }
 
   setConfig(config) {

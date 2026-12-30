@@ -118,8 +118,8 @@ for (const layout of layouts) {
   });
 }
 
-test('every option has a German and an English label', async () => {
-  for (const language of ['de', 'en', 'fr']) {
+test('every option has a label in every language', async () => {
+  for (const language of ['de', 'en', 'fr', 'pt-BR', 'pl', 'xx']) {
     for (const layout of layouts) {
       for (const context of contexts) {
         const missing = await card.page.evaluate(async ([c, l]) => {

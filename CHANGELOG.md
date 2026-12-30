@@ -18,9 +18,14 @@ Select them in the editor or with `layout`. `clock`, `curve`, `heatmap` and `rid
 <img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/editor.png" alt="The new editor" width="640">
 
 - Pick the view first. Only settings that have an effect there are shown; all others stay saved.
-- English and German, with short explanations.
+- Short explanations where a setting needs one.
 - Color pickers and a list for the color levels instead of text such as `0:red, 10:yellow`. CSS variables still work as text.
 - New options: `layout`, `forecast_color`, `best_hours`, `range_low_attribute`, `range_high_attribute`.
+
+### New: languages
+
+- The editor and the card are available in Czech, Dutch, English, French, German, Italian, Polish, Portuguese, Brazilian Portuguese, Spanish and Swedish. Other languages show English texts.
+- The texts are in `src/translations`. Corrections are welcome.
 
 ### What may look different after the update
 

@@ -1,7 +1,7 @@
 // Visual editor of the card.
 import { LitElement, html, svg, css } from 'lit';
 import { FORECAST_KEYS, LAYOUTS, effectiveConfig } from './constants.js';
-import { EDITOR_TEXT } from './editor-text.js';
+import { textsFor } from './translations.js';
 
 const ENTITY_KEYS = [...FORECAST_KEYS, 'entity_actual_today', 'entity_remaining'];
 
@@ -110,8 +110,7 @@ export class ClockPvForecastCardEditor extends LitElement {
   setConfig(config) { this._config = config; }
 
   get _text() {
-    const language = this.hass.locale?.language || 'en';
-    return EDITOR_TEXT[language] || EDITOR_TEXT[language.split('-')[0]] || EDITOR_TEXT.en;
+    return textsFor(this.hass.locale?.language).editor;
   }
 
   _save(changes) {

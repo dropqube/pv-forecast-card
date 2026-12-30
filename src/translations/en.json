@@ -1,0 +1,276 @@
+{
+  "card": {
+    "best": "Best {n} h",
+    "no_hourly": "No hourly values available for these sensors",
+    "no_range": "The sensors have no attribute for the range",
+    "expected": "expected",
+    "now": "Now",
+    "of": "of",
+    "forecast": "Forecast",
+    "remaining": "Remaining",
+    "last_updated": "Last updated",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "error_config": "Configuration Error",
+    "error_entity": "At least one forecast entity must be defined",
+    "unavailable": "Unavailable",
+    "unknown": "Unknown",
+    "actual": "Actual",
+    "config_required": "Configuration is required"
+  },
+  "editor": {
+    "daily": "With daily values",
+    "hourly": "With hourly values",
+    "kept": "Only settings that have an effect in this view are shown. All others stay saved.",
+    "add_threshold": "Add level",
+    "remove_threshold": "Remove level",
+    "sections": {
+      "sensors": "Sensors",
+      "labels": "Labels",
+      "scale": "Scale",
+      "look": "Look",
+      "today": "Actual and remaining",
+      "advanced": "Advanced"
+    },
+    "layouts": {
+      "bars": [
+        "Bars",
+        "One row per day. The classic view."
+      ],
+      "columns": [
+        "Columns",
+        "The days side by side."
+      ],
+      "ring": [
+        "Ring",
+        "Progress of today, with small rings for the following days."
+      ],
+      "range": [
+        "Range",
+        "Low to high estimate per day. Needs attributes such as estimate10 and estimate90 from Solcast."
+      ],
+      "suns": [
+        "Suns",
+        "The larger the sun, the higher the yield. Very compact."
+      ],
+      "clock": [
+        "Sun clock",
+        "Today on a 24-hour dial with the best hours. Needs hourly values."
+      ],
+      "curve": [
+        "Day curve",
+        "Forecast and actual production over the day. Needs hourly values."
+      ],
+      "heatmap": [
+        "Heatmap",
+        "Days as rows, hours as columns. Good for planning. Needs hourly values."
+      ],
+      "ridge": [
+        "Mountains",
+        "The course of each day as a mountain. Needs hourly values."
+      ]
+    },
+    "hourly_source": "Hourly values come from Solcast and Open-Meteo sensors directly. For other sensors, the card asks their integration.",
+    "options": {
+      "entity_today": [
+        "Forecast today"
+      ],
+      "entity_tomorrow": [
+        "Forecast tomorrow"
+      ],
+      "entity_day": [
+        "Forecast day {n}"
+      ],
+      "entity_actual_today": [
+        "Production today",
+        "Energy counter that starts at 0 every day."
+      ],
+      "entity_remaining": [
+        "Remaining forecast today"
+      ],
+      "title": [
+        "Card title"
+      ],
+      "display_mode": [
+        "Day label"
+      ],
+      "weekday_format": [
+        "Weekday"
+      ],
+      "date_format": [
+        "Date"
+      ],
+      "relative_plus_one": [
+        "Show \"+1d\" instead of \"Tomorrow\""
+      ],
+      "scale_mode": [
+        "Top of the scale"
+      ],
+      "max_value": [
+        "Maximum",
+        "In the unit of the sensors. Grows with higher values."
+      ],
+      "bar_style": [
+        "Coloring"
+      ],
+      "bar_color_start": [
+        "Gradient from"
+      ],
+      "bar_color_end": [
+        "Gradient to"
+      ],
+      "gradient_fixed": [
+        "Gradient follows the scale",
+        "Low values only show the first color."
+      ],
+      "forecast_color": [
+        "Forecast color"
+      ],
+      "color_thresholds": [
+        "Color levels",
+        "From this value on, the color applies."
+      ],
+      "threshold_value": [
+        "From"
+      ],
+      "threshold_color": [
+        "Color"
+      ],
+      "bar_type": [
+        "Fill"
+      ],
+      "bar_shape": [
+        "Corners"
+      ],
+      "best_hours": [
+        "Best hours to mark",
+        "0 turns the mark off."
+      ],
+      "range_low_attribute": [
+        "Attribute for the low value"
+      ],
+      "range_high_attribute": [
+        "Attribute for the high value"
+      ],
+      "actual_indicator": [
+        "Show production as"
+      ],
+      "actual_label": [
+        "Label for production"
+      ],
+      "actual_color": [
+        "Color for production"
+      ],
+      "remaining_indicator": [
+        "Show remaining as"
+      ],
+      "remaining_label": [
+        "Label for remaining"
+      ],
+      "remaining_inverted": [
+        "Marker counts down"
+      ],
+      "marker_color": [
+        "Marker color"
+      ],
+      "remaining_threshold": [
+        "Warn at or below",
+        "Empty: no warning."
+      ],
+      "remaining_blink": [
+        "Blink when warning"
+      ],
+      "remaining_color_start": [
+        "Remaining bar from"
+      ],
+      "remaining_color_end": [
+        "Remaining bar to"
+      ],
+      "remaining_low_color_start": [
+        "Warning color"
+      ],
+      "remaining_low_color_end": [
+        "Warning color to"
+      ],
+      "value_attribute": [
+        "Read the value from an attribute",
+        "For example a Solcast site. Empty: the state of the sensor."
+      ],
+      "forecast_attribute": [
+        "Mark an additional value",
+        "Attribute shown as a line, e.g. estimate10."
+      ],
+      "show_attribute_value": [
+        "Also show it as a number"
+      ],
+      "attribute_color": [
+        "Color of the line"
+      ],
+      "value_font_size": [
+        "Font size of the values",
+        "For example 0.85em or 12px."
+      ],
+      "day_font_size": [
+        "Font size of the days",
+        "For example 1em or 14px."
+      ],
+      "day_column_width": [
+        "Width of the day column",
+        "For example 5em. Empty: automatic."
+      ],
+      "show_tooltips": [
+        "Show details on hover"
+      ],
+      "animation_duration": [
+        "Duration of the animation",
+        "For example 1s. 0s turns it off."
+      ]
+    },
+    "choices": {
+      "display_mode": {
+        "weekday": "Weekday",
+        "date": "Date",
+        "date_weekday": "Date and weekday",
+        "relative": "Today, tomorrow, +2d"
+      },
+      "weekday_format": {
+        "short": "Short (Mon)",
+        "long": "Long (Monday)",
+        "narrow": "One letter (M)"
+      },
+      "date_format": {
+        "short": "12 Jun",
+        "numeric": "12/6"
+      },
+      "scale_mode": {
+        "fixed": "Fixed maximum",
+        "auto": "Highest value shown",
+        "daily": "Each day on its own (full bar)"
+      },
+      "bar_style": {
+        "gradient": "Gradient",
+        "solid": "One color per level",
+        "tiered": "All levels within the bar",
+        "plain": "One color",
+        "levels": "By color level"
+      },
+      "bar_type": {
+        "smooth": "Smooth",
+        "segmented": "Blocks",
+        "digital": "Fine lines"
+      },
+      "bar_shape": {
+        "rounded": "Rounded",
+        "sharp": "Square"
+      },
+      "actual_indicator": {
+        "bar": "Separate row",
+        "marker": "Line in today's bar"
+      },
+      "remaining_indicator": {
+        "bar": "Separate row",
+        "marker": "Dot in today's bar"
+      }
+    }
+  }
+}

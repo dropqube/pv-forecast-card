@@ -1,0 +1,276 @@
+{
+  "card": {
+    "best": "Nejlepší {n} h",
+    "no_hourly": "Pro tyto senzory nejsou k dispozici hodinové hodnoty",
+    "no_range": "Senzorům chybí atribut pro rozsah",
+    "expected": "očekáváno",
+    "now": "Nyní",
+    "of": "z",
+    "forecast": "Předpověď",
+    "remaining": "Zbývá",
+    "last_updated": "Naposledy aktualizováno",
+    "today": "Dnes",
+    "tomorrow": "Zítra",
+    "error_config": "Chyba konfigurace",
+    "error_entity": "Musí být zadána alespoň jedna entita předpovědi",
+    "unavailable": "Nedostupné",
+    "unknown": "Neznámé",
+    "actual": "Výroba",
+    "config_required": "Je vyžadována konfigurace"
+  },
+  "editor": {
+    "daily": "S denními hodnotami",
+    "hourly": "S hodinovými hodnotami",
+    "kept": "Zobrazují se jen nastavení, která mají v tomto zobrazení účinek. Ostatní zůstávají uložena.",
+    "add_threshold": "Přidat úroveň",
+    "remove_threshold": "Odebrat úroveň",
+    "sections": {
+      "sensors": "Senzory",
+      "labels": "Popisky",
+      "scale": "Měřítko",
+      "look": "Vzhled",
+      "today": "Výroba a zbytek",
+      "advanced": "Pokročilé"
+    },
+    "layouts": {
+      "bars": [
+        "Pruhy",
+        "Jeden řádek na den. Klasické zobrazení."
+      ],
+      "columns": [
+        "Sloupce",
+        "Dny vedle sebe."
+      ],
+      "ring": [
+        "Prstenec",
+        "Průběh dneška a malé prstence pro další dny."
+      ],
+      "range": [
+        "Rozsah",
+        "Od nízkého po vysoký odhad na den. Vyžaduje atributy jako estimate10 a estimate90 ze Solcastu."
+      ],
+      "suns": [
+        "Slunce",
+        "Čím větší slunce, tím vyšší výroba. Velmi úsporné."
+      ],
+      "clock": [
+        "Sluneční hodiny",
+        "Dnešek na 24hodinovém ciferníku s nejlepšími hodinami. Vyžaduje hodinové hodnoty."
+      ],
+      "curve": [
+        "Denní křivka",
+        "Předpověď a skutečná výroba během dne. Vyžaduje hodinové hodnoty."
+      ],
+      "heatmap": [
+        "Teplotní mapa",
+        "Dny v řádcích, hodiny ve sloupcích. Vhodné pro plánování. Vyžaduje hodinové hodnoty."
+      ],
+      "ridge": [
+        "Hory",
+        "Průběh každého dne jako hora. Vyžaduje hodinové hodnoty."
+      ]
+    },
+    "hourly_source": "U Solcastu a Open-Meteo jsou hodinové hodnoty přímo v senzorech. U ostatních senzorů se karta ptá jejich integrace.",
+    "options": {
+      "entity_today": [
+        "Předpověď na dnes"
+      ],
+      "entity_tomorrow": [
+        "Předpověď na zítra"
+      ],
+      "entity_day": [
+        "Předpověď na den {n}"
+      ],
+      "entity_actual_today": [
+        "Dnešní výroba",
+        "Počítadlo energie, které každý den začíná od 0."
+      ],
+      "entity_remaining": [
+        "Zbývající předpověď na dnes"
+      ],
+      "title": [
+        "Název karty"
+      ],
+      "display_mode": [
+        "Popisek dne"
+      ],
+      "weekday_format": [
+        "Den v týdnu"
+      ],
+      "date_format": [
+        "Datum"
+      ],
+      "relative_plus_one": [
+        "Zobrazit „+1d“ místo „Zítra“"
+      ],
+      "scale_mode": [
+        "Horní hranice měřítka"
+      ],
+      "max_value": [
+        "Maximum",
+        "V jednotce senzorů. Při vyšších hodnotách se zvětší."
+      ],
+      "bar_style": [
+        "Barevné provedení"
+      ],
+      "bar_color_start": [
+        "Přechod od"
+      ],
+      "bar_color_end": [
+        "Přechod do"
+      ],
+      "gradient_fixed": [
+        "Přechod sleduje měřítko",
+        "Nízké hodnoty ukazují jen první barvu."
+      ],
+      "forecast_color": [
+        "Barva předpovědi"
+      ],
+      "color_thresholds": [
+        "Barevné úrovně",
+        "Barva platí od této hodnoty."
+      ],
+      "threshold_value": [
+        "Od"
+      ],
+      "threshold_color": [
+        "Barva"
+      ],
+      "bar_type": [
+        "Výplň"
+      ],
+      "bar_shape": [
+        "Rohy"
+      ],
+      "best_hours": [
+        "Počet nejlepších hodin k označení",
+        "0 označení vypne."
+      ],
+      "range_low_attribute": [
+        "Atribut pro nízkou hodnotu"
+      ],
+      "range_high_attribute": [
+        "Atribut pro vysokou hodnotu"
+      ],
+      "actual_indicator": [
+        "Zobrazit výrobu jako"
+      ],
+      "actual_label": [
+        "Popisek výroby"
+      ],
+      "actual_color": [
+        "Barva výroby"
+      ],
+      "remaining_indicator": [
+        "Zobrazit zbytek jako"
+      ],
+      "remaining_label": [
+        "Popisek zbytku"
+      ],
+      "remaining_inverted": [
+        "Značka odpočítává"
+      ],
+      "marker_color": [
+        "Barva značky"
+      ],
+      "remaining_threshold": [
+        "Varovat při této hodnotě a nižší",
+        "Prázdné: bez varování."
+      ],
+      "remaining_blink": [
+        "Při varování blikat"
+      ],
+      "remaining_color_start": [
+        "Pruh zbytku od"
+      ],
+      "remaining_color_end": [
+        "Pruh zbytku do"
+      ],
+      "remaining_low_color_start": [
+        "Barva varování"
+      ],
+      "remaining_low_color_end": [
+        "Barva varování do"
+      ],
+      "value_attribute": [
+        "Číst hodnotu z atributu",
+        "Například lokalita Solcast. Prázdné: stav senzoru."
+      ],
+      "forecast_attribute": [
+        "Označit další hodnotu",
+        "Atribut zobrazený jako čára, např. estimate10."
+      ],
+      "show_attribute_value": [
+        "Zobrazit ji i jako číslo"
+      ],
+      "attribute_color": [
+        "Barva čáry"
+      ],
+      "value_font_size": [
+        "Velikost písma hodnot",
+        "Například 0.85em nebo 12px."
+      ],
+      "day_font_size": [
+        "Velikost písma dnů",
+        "Například 1em nebo 14px."
+      ],
+      "day_column_width": [
+        "Šířka sloupce dnů",
+        "Například 5em. Prázdné: automaticky."
+      ],
+      "show_tooltips": [
+        "Zobrazit podrobnosti při najetí myší"
+      ],
+      "animation_duration": [
+        "Délka animace",
+        "Například 1s. 0s ji vypne."
+      ]
+    },
+    "choices": {
+      "display_mode": {
+        "weekday": "Den v týdnu",
+        "date": "Datum",
+        "date_weekday": "Datum a den v týdnu",
+        "relative": "Dnes, zítra, +2d"
+      },
+      "weekday_format": {
+        "short": "Krátký (po)",
+        "long": "Dlouhý (pondělí)",
+        "narrow": "Jedno písmeno (P)"
+      },
+      "date_format": {
+        "short": "12. čvn",
+        "numeric": "12. 6."
+      },
+      "scale_mode": {
+        "fixed": "Pevné maximum",
+        "auto": "Nejvyšší zobrazená hodnota",
+        "daily": "Každý den zvlášť (plný pruh)"
+      },
+      "bar_style": {
+        "gradient": "Barevný přechod",
+        "solid": "Jedna barva podle úrovně",
+        "tiered": "Všechny úrovně v pruhu",
+        "plain": "Jedna barva",
+        "levels": "Podle barevné úrovně"
+      },
+      "bar_type": {
+        "smooth": "Hladká",
+        "segmented": "Bloky",
+        "digital": "Tenké čáry"
+      },
+      "bar_shape": {
+        "rounded": "Zaoblené",
+        "sharp": "Ostré"
+      },
+      "actual_indicator": {
+        "bar": "Samostatný řádek",
+        "marker": "Čára v dnešním pruhu"
+      },
+      "remaining_indicator": {
+        "bar": "Samostatný řádek",
+        "marker": "Tečka v dnešním pruhu"
+      }
+    }
+  }
+}

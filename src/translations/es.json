@@ -1,0 +1,276 @@
+{
+  "card": {
+    "best": "Mejores {n} h",
+    "no_hourly": "No hay valores por hora para estos sensores",
+    "no_range": "Los sensores no tienen atributo para el rango",
+    "expected": "previstos",
+    "now": "Ahora",
+    "of": "de",
+    "forecast": "Pronóstico",
+    "remaining": "Restante",
+    "last_updated": "Última actualización",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "error_config": "Error de configuración",
+    "error_entity": "Debe definirse al menos una entidad de pronóstico",
+    "unavailable": "No disponible",
+    "unknown": "Desconocido",
+    "actual": "Real",
+    "config_required": "Se requiere configuración"
+  },
+  "editor": {
+    "daily": "Con valores diarios",
+    "hourly": "Con valores por hora",
+    "kept": "Solo se muestran los ajustes que tienen efecto en esta vista. Los demás se conservan.",
+    "add_threshold": "Añadir nivel",
+    "remove_threshold": "Eliminar nivel",
+    "sections": {
+      "sensors": "Sensores",
+      "labels": "Etiquetas",
+      "scale": "Escala",
+      "look": "Aspecto",
+      "today": "Producción y restante",
+      "advanced": "Avanzado"
+    },
+    "layouts": {
+      "bars": [
+        "Barras",
+        "Una fila por día. La vista clásica."
+      ],
+      "columns": [
+        "Columnas",
+        "Los días uno al lado del otro."
+      ],
+      "ring": [
+        "Anillo",
+        "El progreso de hoy, con anillos pequeños para los días siguientes."
+      ],
+      "range": [
+        "Rango",
+        "De la estimación baja a la alta por día. Necesita atributos como estimate10 y estimate90 de Solcast."
+      ],
+      "suns": [
+        "Soles",
+        "Cuanto más grande el sol, mayor la producción. Muy compacto."
+      ],
+      "clock": [
+        "Reloj solar",
+        "El día de hoy en una esfera de 24 horas con las mejores horas. Necesita valores por hora."
+      ],
+      "curve": [
+        "Curva del día",
+        "Pronóstico y producción real a lo largo del día. Necesita valores por hora."
+      ],
+      "heatmap": [
+        "Mapa de calor",
+        "Días en filas, horas en columnas. Útil para planificar. Necesita valores por hora."
+      ],
+      "ridge": [
+        "Montañas",
+        "El transcurso de cada día como una montaña. Necesita valores por hora."
+      ]
+    },
+    "hourly_source": "En Solcast y Open-Meteo, los valores por hora están directamente en los sensores. Para otros sensores, la tarjeta consulta su integración.",
+    "options": {
+      "entity_today": [
+        "Pronóstico de hoy"
+      ],
+      "entity_tomorrow": [
+        "Pronóstico de mañana"
+      ],
+      "entity_day": [
+        "Pronóstico del día {n}"
+      ],
+      "entity_actual_today": [
+        "Producción de hoy",
+        "Contador de energía que empieza en 0 cada día."
+      ],
+      "entity_remaining": [
+        "Pronóstico restante de hoy"
+      ],
+      "title": [
+        "Título de la tarjeta"
+      ],
+      "display_mode": [
+        "Etiqueta del día"
+      ],
+      "weekday_format": [
+        "Día de la semana"
+      ],
+      "date_format": [
+        "Fecha"
+      ],
+      "relative_plus_one": [
+        "Mostrar «+1d» en lugar de «Mañana»"
+      ],
+      "scale_mode": [
+        "Límite superior de la escala"
+      ],
+      "max_value": [
+        "Máximo",
+        "En la unidad de los sensores. Crece con valores más altos."
+      ],
+      "bar_style": [
+        "Coloración"
+      ],
+      "bar_color_start": [
+        "Degradado desde"
+      ],
+      "bar_color_end": [
+        "Degradado hasta"
+      ],
+      "gradient_fixed": [
+        "El degradado sigue la escala",
+        "Los valores bajos solo muestran el primer color."
+      ],
+      "forecast_color": [
+        "Color del pronóstico"
+      ],
+      "color_thresholds": [
+        "Niveles de color",
+        "El color se aplica a partir de este valor."
+      ],
+      "threshold_value": [
+        "Desde"
+      ],
+      "threshold_color": [
+        "Color"
+      ],
+      "bar_type": [
+        "Relleno"
+      ],
+      "bar_shape": [
+        "Esquinas"
+      ],
+      "best_hours": [
+        "Mejores horas a marcar",
+        "0 desactiva la marca."
+      ],
+      "range_low_attribute": [
+        "Atributo del valor bajo"
+      ],
+      "range_high_attribute": [
+        "Atributo del valor alto"
+      ],
+      "actual_indicator": [
+        "Mostrar la producción como"
+      ],
+      "actual_label": [
+        "Etiqueta de la producción"
+      ],
+      "actual_color": [
+        "Color de la producción"
+      ],
+      "remaining_indicator": [
+        "Mostrar lo restante como"
+      ],
+      "remaining_label": [
+        "Etiqueta de lo restante"
+      ],
+      "remaining_inverted": [
+        "El marcador cuenta hacia atrás"
+      ],
+      "marker_color": [
+        "Color del marcador"
+      ],
+      "remaining_threshold": [
+        "Avisar con este valor o menos",
+        "Vacío: sin aviso."
+      ],
+      "remaining_blink": [
+        "Parpadear al avisar"
+      ],
+      "remaining_color_start": [
+        "Barra restante desde"
+      ],
+      "remaining_color_end": [
+        "Barra restante hasta"
+      ],
+      "remaining_low_color_start": [
+        "Color de aviso"
+      ],
+      "remaining_low_color_end": [
+        "Color de aviso hasta"
+      ],
+      "value_attribute": [
+        "Leer el valor de un atributo",
+        "Por ejemplo, una ubicación de Solcast. Vacío: el estado del sensor."
+      ],
+      "forecast_attribute": [
+        "Marcar un valor adicional",
+        "Atributo que se muestra como línea, p. ej. estimate10."
+      ],
+      "show_attribute_value": [
+        "Mostrarlo también como número"
+      ],
+      "attribute_color": [
+        "Color de la línea"
+      ],
+      "value_font_size": [
+        "Tamaño de letra de los valores",
+        "Por ejemplo 0.85em o 12px."
+      ],
+      "day_font_size": [
+        "Tamaño de letra de los días",
+        "Por ejemplo 1em o 14px."
+      ],
+      "day_column_width": [
+        "Ancho de la columna de días",
+        "Por ejemplo 5em. Vacío: automático."
+      ],
+      "show_tooltips": [
+        "Mostrar detalles al pasar el cursor"
+      ],
+      "animation_duration": [
+        "Duración de la animación",
+        "Por ejemplo 1s. 0s la desactiva."
+      ]
+    },
+    "choices": {
+      "display_mode": {
+        "weekday": "Día de la semana",
+        "date": "Fecha",
+        "date_weekday": "Fecha y día de la semana",
+        "relative": "Hoy, mañana, +2d"
+      },
+      "weekday_format": {
+        "short": "Corto (lun)",
+        "long": "Largo (lunes)",
+        "narrow": "Una letra (L)"
+      },
+      "date_format": {
+        "short": "12 jun",
+        "numeric": "12/6"
+      },
+      "scale_mode": {
+        "fixed": "Máximo fijo",
+        "auto": "Valor más alto mostrado",
+        "daily": "Cada día por separado (barra llena)"
+      },
+      "bar_style": {
+        "gradient": "Degradado",
+        "solid": "Un color según el nivel",
+        "tiered": "Todos los niveles en la barra",
+        "plain": "Un solo color",
+        "levels": "Según el nivel de color"
+      },
+      "bar_type": {
+        "smooth": "Liso",
+        "segmented": "Bloques",
+        "digital": "Líneas finas"
+      },
+      "bar_shape": {
+        "rounded": "Redondeadas",
+        "sharp": "Rectas"
+      },
+      "actual_indicator": {
+        "bar": "Fila propia",
+        "marker": "Línea en la barra de hoy"
+      },
+      "remaining_indicator": {
+        "bar": "Fila propia",
+        "marker": "Punto en la barra de hoy"
+      }
+    }
+  }
+}

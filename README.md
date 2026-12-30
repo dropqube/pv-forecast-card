@@ -23,7 +23,9 @@ Heavily inspired by [Clock Weather Card](https://github.com/pkissling/clock-weat
 | **Range** `range`<br>Low to high estimate per day<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/range.png" alt="Range" width="260"> | **Suns** `suns`<br>The larger, the higher the yield<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/suns.png" alt="Suns" width="260"> | **Sun clock** `clock`<br>Today on a 24-hour dial with the best hours<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/clock.png" alt="Sun clock" width="260"> |
 | **Day curve** `curve`<br>Forecast and actual production<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/curve.png" alt="Day curve" width="260"> | **Heatmap** `heatmap`<br>Days by hours, good for planning<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/heatmap.png" alt="Heatmap" width="260"> | **Mountains** `ridge`<br>The course of each day<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/ridge.png" alt="Mountains" width="260"> |
 
-**A new editor**, in English and German. Pick the view first; then only the settings that have an effect there are shown. Colors have a color picker. Settings of other views are kept, so you can switch back and forth.
+**A new editor.** Pick the view first; then only the settings that have an effect there are shown. Colors have a color picker. Settings of other views are kept, so you can switch back and forth.
+
+**Eleven languages** for the card and the editor: Czech, Dutch, English, French, German, Italian, Polish, Portuguese, Brazilian Portuguese, Spanish and Swedish. The language comes from your Home Assistant profile; any other language shows English texts. Found a wrong or odd wording? The texts are in [`src/translations`](src/translations), corrections are welcome.
 
 <img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/editor.png" alt="The new editor" width="640">
 
@@ -176,7 +178,9 @@ actual_indicator: marker
 | **Spannweite** `range`<br>Vorsichtiger bis optimistischer Wert<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/range.png" alt="Spannweite" width="260"> | **Sonnen** `suns`<br>Je größer, desto mehr Ertrag<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/suns.png" alt="Sonnen" width="260"> | **Sonnenuhr** `clock`<br>Heute als 24-Stunden-Zifferblatt mit den besten Stunden<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/clock.png" alt="Sonnenuhr" width="260"> |
 | **Tageskurve** `curve`<br>Prognose und tatsächlicher Ertrag<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/curve.png" alt="Tageskurve" width="260"> | **Heatmap** `heatmap`<br>Tage mal Stunden, gut zum Planen<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/heatmap.png" alt="Heatmap" width="260"> | **Bergkette** `ridge`<br>Der Verlauf jedes Tages<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/ridge.png" alt="Bergkette" width="260"> |
 
-**Ein neuer Editor** auf Deutsch und Englisch. Zuerst wählst du die Ansicht, danach erscheinen nur die Einstellungen, die dort wirken. Farben haben einen Farbwähler. Einstellungen anderer Ansichten bleiben gespeichert, du kannst also hin und her wechseln.
+**Ein neuer Editor.** Zuerst wählst du die Ansicht, danach erscheinen nur die Einstellungen, die dort wirken. Farben haben einen Farbwähler. Einstellungen anderer Ansichten bleiben gespeichert, du kannst also hin und her wechseln.
+
+**Elf Sprachen** für Card und Editor: Deutsch, Englisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, brasilianisches Portugiesisch, Schwedisch, Spanisch und Tschechisch. Die Sprache kommt aus deinem Home-Assistant-Profil, bei allen anderen Sprachen erscheinen englische Texte. Etwas klingt falsch? Die Texte liegen in [`src/translations`](src/translations), Korrekturen sind willkommen.
 
 ### Muss ich etwas umstellen?
 
