@@ -15,8 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: JavaScript syntax check
-        run: node --check clock_pv_forecast_card.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build and test
+        run: npm test
+
+      - name: Built file is up to date
+        run: git diff --exit-code clock_pv_forecast_card.js
 
       - name: HACS validation
         uses: hacs/action@main

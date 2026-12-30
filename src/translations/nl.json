@@ -1,0 +1,276 @@
+{
+  "card": {
+    "best": "Beste {n} uur",
+    "no_hourly": "Geen uurwaarden voor deze sensoren",
+    "no_range": "De sensoren hebben geen attribuut voor de bandbreedte",
+    "expected": "verwacht",
+    "now": "Nu",
+    "of": "van",
+    "forecast": "Verwachting",
+    "remaining": "Resterend",
+    "last_updated": "Laatst bijgewerkt",
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "error_config": "Configuratiefout",
+    "error_entity": "Ten minste één prognose-entiteit moet worden gedefinieerd",
+    "unavailable": "Niet beschikbaar",
+    "unknown": "Onbekend",
+    "actual": "Werkelijk",
+    "config_required": "Configuratie vereist"
+  },
+  "editor": {
+    "daily": "Met dagwaarden",
+    "hourly": "Met uurwaarden",
+    "kept": "Je ziet alleen instellingen die in deze weergave effect hebben. Alle andere blijven bewaard.",
+    "add_threshold": "Niveau toevoegen",
+    "remove_threshold": "Niveau verwijderen",
+    "sections": {
+      "sensors": "Sensoren",
+      "labels": "Labels",
+      "scale": "Schaal",
+      "look": "Uiterlijk",
+      "today": "Opbrengst en rest",
+      "advanced": "Geavanceerd"
+    },
+    "layouts": {
+      "bars": [
+        "Balken",
+        "Eén rij per dag. De klassieke weergave."
+      ],
+      "columns": [
+        "Kolommen",
+        "De dagen naast elkaar."
+      ],
+      "ring": [
+        "Ring",
+        "De voortgang van vandaag, met kleine ringen voor de volgende dagen."
+      ],
+      "range": [
+        "Bandbreedte",
+        "Van lage tot hoge schatting per dag. Heeft attributen nodig zoals estimate10 en estimate90 van Solcast."
+      ],
+      "suns": [
+        "Zonnen",
+        "Hoe groter de zon, hoe hoger de opbrengst. Zeer compact."
+      ],
+      "clock": [
+        "Zonneklok",
+        "Vandaag op een wijzerplaat van 24 uur met de beste uren. Heeft uurwaarden nodig."
+      ],
+      "curve": [
+        "Dagcurve",
+        "Verwachting en werkelijke opbrengst gedurende de dag. Heeft uurwaarden nodig."
+      ],
+      "heatmap": [
+        "Heatmap",
+        "Dagen als rijen, uren als kolommen. Handig om te plannen. Heeft uurwaarden nodig."
+      ],
+      "ridge": [
+        "Bergen",
+        "Het verloop van elke dag als berg. Heeft uurwaarden nodig."
+      ]
+    },
+    "hourly_source": "Bij Solcast en Open-Meteo staan de uurwaarden direct in de sensoren. Voor andere sensoren vraagt de kaart hun integratie.",
+    "options": {
+      "entity_today": [
+        "Verwachting vandaag"
+      ],
+      "entity_tomorrow": [
+        "Verwachting morgen"
+      ],
+      "entity_day": [
+        "Verwachting dag {n}"
+      ],
+      "entity_actual_today": [
+        "Opbrengst vandaag",
+        "Energiemeter die elke dag bij 0 begint."
+      ],
+      "entity_remaining": [
+        "Resterende verwachting vandaag"
+      ],
+      "title": [
+        "Titel van de kaart"
+      ],
+      "display_mode": [
+        "Daglabel"
+      ],
+      "weekday_format": [
+        "Weekdag"
+      ],
+      "date_format": [
+        "Datum"
+      ],
+      "relative_plus_one": [
+        "\"+1d\" tonen in plaats van \"Morgen\""
+      ],
+      "scale_mode": [
+        "Bovengrens van de schaal"
+      ],
+      "max_value": [
+        "Maximum",
+        "In de eenheid van de sensoren. Groeit mee met hogere waarden."
+      ],
+      "bar_style": [
+        "Kleuring"
+      ],
+      "bar_color_start": [
+        "Verloop van"
+      ],
+      "bar_color_end": [
+        "Verloop tot"
+      ],
+      "gradient_fixed": [
+        "Verloop volgt de schaal",
+        "Lage waarden tonen alleen de eerste kleur."
+      ],
+      "forecast_color": [
+        "Kleur van de verwachting"
+      ],
+      "color_thresholds": [
+        "Kleurniveaus",
+        "Vanaf deze waarde geldt de kleur."
+      ],
+      "threshold_value": [
+        "Vanaf"
+      ],
+      "threshold_color": [
+        "Kleur"
+      ],
+      "bar_type": [
+        "Vulling"
+      ],
+      "bar_shape": [
+        "Hoeken"
+      ],
+      "best_hours": [
+        "Beste uren markeren",
+        "0 schakelt de markering uit."
+      ],
+      "range_low_attribute": [
+        "Attribuut voor de lage waarde"
+      ],
+      "range_high_attribute": [
+        "Attribuut voor de hoge waarde"
+      ],
+      "actual_indicator": [
+        "Opbrengst tonen als"
+      ],
+      "actual_label": [
+        "Label voor de opbrengst"
+      ],
+      "actual_color": [
+        "Kleur voor de opbrengst"
+      ],
+      "remaining_indicator": [
+        "Rest tonen als"
+      ],
+      "remaining_label": [
+        "Label voor de rest"
+      ],
+      "remaining_inverted": [
+        "Markering telt af"
+      ],
+      "marker_color": [
+        "Kleur van de markering"
+      ],
+      "remaining_threshold": [
+        "Waarschuwen bij deze waarde of lager",
+        "Leeg: geen waarschuwing."
+      ],
+      "remaining_blink": [
+        "Knipperen bij waarschuwing"
+      ],
+      "remaining_color_start": [
+        "Restbalk van"
+      ],
+      "remaining_color_end": [
+        "Restbalk tot"
+      ],
+      "remaining_low_color_start": [
+        "Waarschuwingskleur"
+      ],
+      "remaining_low_color_end": [
+        "Waarschuwingskleur tot"
+      ],
+      "value_attribute": [
+        "Waarde uit een attribuut lezen",
+        "Bijvoorbeeld een Solcast-locatie. Leeg: de status van de sensor."
+      ],
+      "forecast_attribute": [
+        "Extra waarde markeren",
+        "Attribuut dat als lijn verschijnt, bijv. estimate10."
+      ],
+      "show_attribute_value": [
+        "Ook als getal tonen"
+      ],
+      "attribute_color": [
+        "Kleur van de lijn"
+      ],
+      "value_font_size": [
+        "Lettergrootte van de waarden",
+        "Bijvoorbeeld 0.85em of 12px."
+      ],
+      "day_font_size": [
+        "Lettergrootte van de dagen",
+        "Bijvoorbeeld 1em of 14px."
+      ],
+      "day_column_width": [
+        "Breedte van de dagkolom",
+        "Bijvoorbeeld 5em. Leeg: automatisch."
+      ],
+      "show_tooltips": [
+        "Details tonen bij aanwijzen"
+      ],
+      "animation_duration": [
+        "Duur van de animatie",
+        "Bijvoorbeeld 1s. 0s schakelt haar uit."
+      ]
+    },
+    "choices": {
+      "display_mode": {
+        "weekday": "Weekdag",
+        "date": "Datum",
+        "date_weekday": "Datum en weekdag",
+        "relative": "Vandaag, morgen, +2d"
+      },
+      "weekday_format": {
+        "short": "Kort (ma)",
+        "long": "Lang (maandag)",
+        "narrow": "Eén letter (M)"
+      },
+      "date_format": {
+        "short": "12 jun",
+        "numeric": "12-6"
+      },
+      "scale_mode": {
+        "fixed": "Vast maximum",
+        "auto": "Hoogste getoonde waarde",
+        "daily": "Elke dag apart (volle balk)"
+      },
+      "bar_style": {
+        "gradient": "Kleurverloop",
+        "solid": "Eén kleur per niveau",
+        "tiered": "Alle niveaus in de balk",
+        "plain": "Eén kleur",
+        "levels": "Op kleurniveau"
+      },
+      "bar_type": {
+        "smooth": "Glad",
+        "segmented": "Blokken",
+        "digital": "Fijne lijnen"
+      },
+      "bar_shape": {
+        "rounded": "Afgerond",
+        "sharp": "Recht"
+      },
+      "actual_indicator": {
+        "bar": "Eigen rij",
+        "marker": "Lijn in de balk van vandaag"
+      },
+      "remaining_indicator": {
+        "bar": "Eigen rij",
+        "marker": "Punt in de balk van vandaag"
+      }
+    }
+  }
+}
