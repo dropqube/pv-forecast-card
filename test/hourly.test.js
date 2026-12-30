@@ -8,6 +8,12 @@ const states = {
   's.hourly': sensor(12, { detailedHourly: [[9, 1], [12, 5], [13, 4], [14, 2]].map(([h, v]) => ({ period_start: at(h), pv_estimate: v, pv_estimate10: v / 2, pv_estimate90: v * 1.5 })) }),
   's.half': sensor(3, { detailedForecast: [{ period_start: at(12), pv_estimate: 4 }, { period_start: at(12, 12, 30), pv_estimate: 2 }] }),
   's.wh': sensor(9, { wh_period: { [at(11, 13)]: 6000, [at(12, 13)]: 3000, [at(12, 14)]: 9999 } }),
+  's.sites': sensor(10, {
+    '1234_5678_9012_abcd': 4, 'aaaa_bbbb_cccc_dddd': 6, eeee_ffff_0000_1111: 2, estimate10: 5,
+    detailedHourly: [{ period_start: at(12), pv_estimate: 10 }],
+    detailedHourly_1234_5678_9012_abcd: [{ period_start: at(12), pv_estimate: 4 }],
+    detailedForecast_aaaa_bbbb_cccc_dddd: [{ period_start: at(14), pv_estimate: 8 }, { period_start: at(14, 12, 30), pv_estimate: 4 }]
+  }),
   's.plain': sensor(9), 's.actual': sensor(1.5), 's.actual_wh': sensor(1500, {}, 'Wh')
 };
 
@@ -25,7 +31,8 @@ const draw = (config, callWS = '() => Promise.reject(new Error("offline"))') => 
   for (let i = 0; i < 5; i++) { await c.updateComplete; await new Promise(r => setTimeout(r, 0)); }
   const root = c.shadowRoot;
   const titles = [...root.querySelectorAll('title, .cell')].map(t => t.title || t.textContent);
-  return { titles, calls: window.calls.map(m => m.type), text: root.querySelector('ha-card').textContent.replace(/\s+/g, ' ').trim(), cells: root.querySelectorAll('.cell').length, actual: root.querySelector('.course.actual')?.getAttribute('d'), rays: root.querySelectorAll('.ray').length };
+  const paths = [...root.querySelectorAll('ha-card svg path')].map(p => p.getAttribute('d')).join();
+  return { titles, paths, calls: window.calls.map(m => m.type), text: root.querySelector('ha-card').textContent.replace(/\s+/g, ' ').trim(), cells: root.querySelectorAll('.cell').length, actual: root.querySelector('.course.actual')?.getAttribute('d'), rays: root.querySelectorAll('.ray').length };
 }, [config, states, callWS]);
 
 test('clock: rays, best hours and total from Solcast hours', async () => {
@@ -37,6 +44,34 @@ test('clock: rays, best hours and total from Solcast hours', async () => {
 });
 test('half-hourly power becomes energy per hour', async () => {
   assert.ok((await draw({ layout: 'clock', entity_today: 's.half' })).titles.includes('12–13: 3,0 kWh'));
+});
+test('Solcast sites: every hourly view shows the hours of the chosen site', async () => {
+  for (const layout of ['clock', 'curve', 'heatmap', 'ridge']) {
+    const shown = async extra => (await draw({ layout, entity_today: 's.sites', ...extra }));
+    const markup = r => JSON.stringify([r.titles, r.text, r.paths]);
+    const total = await shown({});
+    const hourly = await shown({ value_attribute: '1234_5678_9012_abcd' });
+    const half = await shown({ value_attribute: 'aaaa_bbbb_cccc_dddd' });
+    if (layout === 'ridge') {
+      assert.notEqual(half.paths, total.paths);
+    } else {
+      assert.ok(total.titles.some(t => t.includes('12–13: 10 kWh') || t.includes('12–13: 10,0 kWh')), `${layout} ${total.titles}`);
+      assert.ok(hourly.titles.some(t => t.includes('12–13: 4,0 kWh')), `${layout} ${hourly.titles}`);
+      assert.ok(half.titles.some(t => t.includes('14–15: 6,0 kWh')), `${layout} ${half.titles}`);
+    }
+    // An attribute of a single entity works the same way, any other attribute keeps the total.
+    assert.equal(markup(await shown({ entity_today: { entity: 's.sites', attribute: '1234_5678_9012_abcd' } })), markup(hourly));
+    const other = await shown({ value_attribute: 'estimate10' });
+    if (layout === 'ridge') assert.equal(other.paths, total.paths);
+    else assert.deepEqual(other.titles, total.titles);
+  }
+});
+test('Solcast site without its own hours: a hint, never the total', async () => {
+  for (const layout of ['clock', 'curve', 'heatmap', 'ridge']) {
+    const r = await draw({ layout, entity_today: 's.sites', value_attribute: 'eeee_ffff_0000_1111' });
+    assert.match(r.text, /keine Stundenwerte/);
+    assert.deepEqual(r.calls, []);
+  }
 });
 test('heatmap: Open-Meteo hours of the right day only', async () => {
   const r = await draw({ layout: 'heatmap', entity_today: 's.hourly', entity_tomorrow: 's.wh' });

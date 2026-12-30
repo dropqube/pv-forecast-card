@@ -18,9 +18,10 @@ const OTHER = {
 const FLIP = { scale_mode: 'fixed', bar_style: 'gradient', display_mode: 'weekday', actual_indicator: 'bar', remaining_indicator: 'bar', forecast_attribute: 'estimate10', remaining_threshold: 1 };
 
 const hourly = Array.from({ length: 24 }, (_, h) => ({ h, v: h > 5 && h < 20 ? 3 - Math.abs(13 - h) / 3 : 0 }));
+const hours = day => hourly.map(({ h, v }) => ({ period_start: `2026-06-${day}T${String(h).padStart(2, '0')}:00:00`, pv_estimate: v, pv_estimate10: v / 2, pv_estimate90: v * 1.1 }));
 const forecastSensor = (value, day) => sensor(value, {
   estimate10: value * 0.7, estimate90: value * 1.2, other: value * 0.6, other2: value * 1.1,
-  detailedHourly: hourly.map(({ h, v }) => ({ period_start: `2026-06-${day}T${String(h).padStart(2, '0')}:00:00`, pv_estimate: v, pv_estimate10: v / 2, pv_estimate90: v * 1.1 }))
+  detailedHourly: hours(day), detailedHourly_other: hours(day).map((e, i) => i === 12 ? { ...e, pv_estimate: 1, pv_estimate10: 0.5, pv_estimate90: 1.1 } : e)
 });
 const states = { 's.today': forecastSensor(28, 12), 's.tomorrow': forecastSensor(12, 13), 's.actual': sensor(14, { other: 3 }), 's.remaining': sensor(7, { other: 2 }) };
 const entities = { entity_today: 's.today', entity_tomorrow: 's.tomorrow' };

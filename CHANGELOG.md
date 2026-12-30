@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1
+
+### Fixed
+
+- **Several Solcast sites:** `clock`, `curve`, `heatmap` and `ridge` now show the hours of the site whose id is set in `value_attribute` (or in the `attribute` of an entity). Until now they always showed the hours of all sites together. This needs “Detailed by site” in the options of the Solcast integration; without it these views show a hint instead of the wrong hours.
+- The editor offers `value_attribute` in every view.
+
 ## 3.0.0
 
 **All previous styles are still available.** Bars remain the default, no option was removed or renamed, and no configuration has to be changed.
