@@ -16,12 +16,20 @@ function byHour(pairs, offset) {
   return found ? hours : null;
 }
 
+// A Solcast site id as an attribute name, e.g. 1234_5678_9012_3456.
+export const isSolcastSite = attribute => /^[0-9a-f]{4}(_[0-9a-f]{4}){3}$/i.test(attribute || '');
+
 // Solcast:    detailedHourly or detailedForecast (half-hourly), lists with the average power in kW
 // Open-Meteo: wh_period, an object { start: Wh }. fetchHourly() returns the same format.
-export function hourlyFromAttributes(stateObj, offset) {
+// With several Solcast sites, detailedHourly_<site> and detailedForecast_<site> hold the values of one site.
+export function hourlyFromAttributes(stateObj, offset, attribute) {
   const a = stateObj?.attributes;
   if (!a) return null;
-  const list = [[a.detailedHourly, 1], [a.detailedForecast, 0.5]].find(([l]) => Array.isArray(l) && l.length);
+  const find = suffix => [[a[`detailedHourly${suffix}`], 1], [a[`detailedForecast${suffix}`], 0.5]].find(([l]) => Array.isArray(l) && l.length);
+  const site = attribute && find(`_${attribute}`);
+  // Never pass off the hours of all sites as those of one site.
+  if (!site && isSolcastSite(attribute)) return null;
+  const list = site || find('');
   if (list) {
     const [entries, duration] = list;
     const read = field => byHour(entries.map(e => [e.period_start, parseFloat(e[field]) * duration]), offset);

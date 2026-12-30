@@ -3762,7 +3762,7 @@ var OPTIONS = {
   remaining_blink: ["today", toggle, (c4) => remainingBar(c4) && warning(c4)],
   range_low_attribute: ["advanced", "attribute", is("range")],
   range_high_attribute: ["advanced", "attribute", is("range")],
-  value_attribute: ["advanced", "attribute", (c4) => c4.layout !== "heatmap" && (c4.layout !== "curve" || actual(c4) || remaining(c4))],
+  value_attribute: ["advanced", "attribute"],
   forecast_attribute: ["advanced", "attribute", barLike],
   show_attribute_value: ["advanced", toggle, (c4) => bars(c4) && c4.forecast_attribute],
   attribute_color: ["advanced", color, (c4) => barLike(c4) && c4.forecast_attribute],
@@ -3985,10 +3985,14 @@ function byHour(pairs, offset) {
   }
   return found ? hours : null;
 }
-function hourlyFromAttributes(stateObj, offset) {
+var isSolcastSite = (attribute) => /^[0-9a-f]{4}(_[0-9a-f]{4}){3}$/i.test(attribute || "");
+function hourlyFromAttributes(stateObj, offset, attribute) {
   const a3 = stateObj?.attributes;
   if (!a3) return null;
-  const list = [[a3.detailedHourly, 1], [a3.detailedForecast, 0.5]].find(([l3]) => Array.isArray(l3) && l3.length);
+  const find = (suffix) => [[a3[`detailedHourly${suffix}`], 1], [a3[`detailedForecast${suffix}`], 0.5]].find(([l3]) => Array.isArray(l3) && l3.length);
+  const site = attribute && find(`_${attribute}`);
+  if (!site && isSolcastSite(attribute)) return null;
+  const list = site || find("");
   if (list) {
     const [entries, duration] = list;
     const read = (field) => byHour(entries.map((e4) => [e4.period_start, parseFloat(e4[field]) * duration]), offset);
@@ -4285,7 +4289,7 @@ var layoutStyles = i`
 `;
 
 // src/clock_pv_forecast_card.js
-var CARD_VERSION = "3.0.0";
+var CARD_VERSION = "3.0.1";
 console.info(`\u{1F4E6} clock-pv-forecast-card v${CARD_VERSION} loaded`);
 var ENERGY_UNITS = { Wh: 1e-3, kWh: 1, MWh: 1e3 };
 var NUMBER_LOCALES = { comma_decimal: ["en-US", "en"], decimal_comma: ["de", "es", "it"], space_comma: ["fr", "sv", "cs"], quote_decimal: ["de-CH"] };
@@ -4338,8 +4342,8 @@ var ClockPvForecastCard = class extends i4 {
   }
   updated() {
     if (!this.hass || !this.config || this._configError || !LAYOUTS[this.config.layout].hourly) return;
-    for (const { offset, entity } of this._forecastItems()) {
-      if (!hourlyFromAttributes(this.hass.states[entity], offset)) {
+    for (const { offset, entity, attribute } of this._forecastItems()) {
+      if (!isSolcastSite(attribute) && !hourlyFromAttributes(this.hass.states[entity], offset, attribute)) {
         this._load(`hourly ${entity}`, this.hass.states[entity]?.last_updated, 15, () => fetchHourly(this.hass, entity));
       }
     }
@@ -4357,8 +4361,8 @@ var ClockPvForecastCard = class extends i4 {
     });
   }
   // Hourly forecast of a day in kWh: { value, low, high }, each an array of 24 numbers, or null.
-  _hourly({ entity, offset }) {
-    return hourlyFromAttributes(this.hass.states[entity], offset) || hourlyFromAttributes({ attributes: this._remote[`hourly ${entity}`]?.data || {} }, offset);
+  _hourly({ entity, offset, attribute }) {
+    return hourlyFromAttributes(this.hass.states[entity], offset, attribute) || hourlyFromAttributes({ attributes: this._remote[`hourly ${entity}`]?.data || {} }, offset, attribute);
   }
   _actualByHour() {
     const entity = this._entityId("entity_actual_today");

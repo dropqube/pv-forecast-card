@@ -63,7 +63,7 @@ export const OPTIONS = {
 
   range_low_attribute: ['advanced', 'attribute', is('range')],
   range_high_attribute: ['advanced', 'attribute', is('range')],
-  value_attribute: ['advanced', 'attribute', c => c.layout !== 'heatmap' && (c.layout !== 'curve' || actual(c) || remaining(c))],
+  value_attribute: ['advanced', 'attribute'],
   forecast_attribute: ['advanced', 'attribute', barLike],
   show_attribute_value: ['advanced', toggle, c => bars(c) && c.forecast_attribute],
   attribute_color: ['advanced', color, c => barLike(c) && c.forecast_attribute],

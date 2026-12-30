@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.0.1
+
+> [!IMPORTANT]
+> **Solcast users who show a single site with `value_attribute`: please change one setting in Solcast.**
+> The views `clock`, `curve`, `heatmap` and `ridge` now need the attribute **“Detailed by site”**. It is **off by default**.
+>
+> 1. Open `Settings → Devices & services → Solcast PV Forecast → Configure`.
+> 2. Enable **“Detailed by site”** in addition to the attributes that are already on. “By site” and “Hourly detail” or “Half-hourly detail” have to stay on.
+>
+> Without it, these four views show “No hourly values available for these sensors”. **Everyone else does not have to change anything**, and neither do the other views.
+
+> [!IMPORTANT]
+> **Für alle, die mit `value_attribute` einen einzelnen Solcast-Standort anzeigen: Bitte eine Einstellung in Solcast ändern.**
+> Die Ansichten `clock`, `curve`, `heatmap` und `ridge` brauchen jetzt das Attribut **„Detailliert nach Standort“**. Es ist **ab Werk ausgeschaltet**.
+>
+> 1. Öffne `Einstellungen → Geräte & Dienste → Solcast PV Forecast → Konfigurieren`.
+> 2. Aktiviere **„Detailliert nach Standort“** zusätzlich zu den bereits aktiven Attributen. „Nach Standort“ und die stündlichen oder halbstündlichen Details müssen aktiv bleiben.
+>
+> Ohne diese Einstellung zeigen die vier Ansichten „Für diese Sensoren gibt es keine Stundenwerte“. **Alle anderen müssen nichts umstellen**, und auch die übrigen Ansichten sind nicht betroffen.
+
+### Fixed
+
+- **Several Solcast sites:** `clock`, `curve`, `heatmap` and `ridge` now show the hours of the site whose id is set in `value_attribute` (or in the `attribute` of an entity). Until now they always showed the hours of all sites together.
+- The editor offers `value_attribute` in every view.
+
 ## 3.0.0
 
 **All previous styles are still available.** Bars remain the default, no option was removed or renamed, and no configuration has to be changed.

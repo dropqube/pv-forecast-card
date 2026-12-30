@@ -116,7 +116,7 @@ Everything can be set in the visual editor. The table lists the YAML names.
 | `heatmap`, `ridge` | Hourly values for every day shown |
 
 **Where hourly values come from**
-- **Solcast**: attributes `detailedHourly` or `detailedForecast`. Days 3 to 7 have to be enabled in the integration.
+- **Solcast**: attributes `detailedHourly` or `detailedForecast`. Days 3 to 7 have to be enabled in the integration. If `value_attribute` is a site id, the hours of that site are used. See [several roof sides](#example-several-roof-sides-with-solcast).
 - **Open-Meteo Solar Forecast**: attribute `wh_period`.
 - **Forecast.Solar**: the card asks the action `forecast_solar.get_forecast`.
 - **Other integrations**: they work if they are selected as solar forecast in the energy dashboard.
@@ -163,6 +163,25 @@ entity_tomorrow:
 entity_actual_today: sensor.pv_energy_today
 actual_indicator: marker
 ```
+
+#### Example: Several roof sides with Solcast
+Add one card per site, all with the same sensors, and set `value_attribute` to the site id, with `_` instead of `-`. This works in every view except `range`, which needs `range_low_attribute: estimate10_<site id>` and `range_high_attribute: estimate90_<site id>` as well.
+```yaml
+type: custom:clock-pv-forecast-card
+title: East
+layout: heatmap
+entity_today: sensor.solcast_pv_forecast_forecast_today
+entity_tomorrow: sensor.solcast_pv_forecast_forecast_tomorrow
+value_attribute: 01fc_e58d_8bb6_4f7f
+```
+> [!IMPORTANT]
+> **Solcast users who show a single site with `value_attribute`: please change one setting in Solcast.**
+> The views `clock`, `curve`, `heatmap` and `ridge` need the attribute **“Detailed by site”**. It is **off by default**.
+>
+> 1. Open `Settings → Devices & services → Solcast PV Forecast → Configure`.
+> 2. Enable **“Detailed by site”** in addition to the attributes that are already on. “By site” and “Hourly detail” or “Half-hourly detail” have to stay on.
+>
+> Without it, these four views show “No hourly values available for these sensors”. **Everyone else does not have to change anything**, and neither do the other views.
 
 ---
 
@@ -272,7 +291,7 @@ Alles lässt sich im visuellen Editor einstellen. Die Tabelle nennt die Namen f�
 | `heatmap`, `ridge` | Stundenwerte für jeden gezeigten Tag |
 
 **Woher die Stundenwerte kommen**
-- **Solcast**: Attribute `detailedHourly` oder `detailedForecast`. Die Tage 3 bis 7 müssen in der Integration aktiviert sein.
+- **Solcast**: Attribute `detailedHourly` oder `detailedForecast`. Die Tage 3 bis 7 müssen in der Integration aktiviert sein. Steht in `value_attribute` eine Standort-ID, gelten die Stundenwerte dieses Standorts. Siehe [mehrere Dachseiten](#beispiel-mehrere-dachseiten-mit-solcast).
 - **Open-Meteo Solar Forecast**: Attribut `wh_period`.
 - **Forecast.Solar**: Die Karte fragt die Aktion `forecast_solar.get_forecast`.
 - **Andere Integrationen**: Sie funktionieren, wenn sie im Energie-Dashboard als Solarprognose ausgewählt sind.
@@ -301,6 +320,25 @@ remaining_indicator: marker
 remaining_inverted: true
 
 ```
+
+#### Beispiel: Mehrere Dachseiten mit Solcast
+Lege pro Standort eine Karte mit denselben Sensoren an und trage in `value_attribute` die Standort-ID ein, mit `_` statt `-`. Das geht in jeder Ansicht. Nur `range` braucht zusätzlich `range_low_attribute: estimate10_<Standort-ID>` und `range_high_attribute: estimate90_<Standort-ID>`.
+```yaml
+type: custom:clock-pv-forecast-card
+title: Ost
+layout: heatmap
+entity_today: sensor.solcast_pv_forecast_prognose_heute
+entity_tomorrow: sensor.solcast_pv_forecast_prognose_morgen
+value_attribute: 01fc_e58d_8bb6_4f7f
+```
+> [!IMPORTANT]
+> **Für alle, die mit `value_attribute` einen einzelnen Solcast-Standort anzeigen: Bitte eine Einstellung in Solcast ändern.**
+> Die Ansichten `clock`, `curve`, `heatmap` und `ridge` brauchen das Attribut **„Detailliert nach Standort“**. Es ist **ab Werk ausgeschaltet**.
+>
+> 1. Öffne `Einstellungen → Geräte & Dienste → Solcast PV Forecast → Konfigurieren`.
+> 2. Aktiviere **„Detailliert nach Standort“** zusätzlich zu den bereits aktiven Attributen. „Nach Standort“ und die stündlichen oder halbstündlichen Details müssen aktiv bleiben.
+>
+> Ohne diese Einstellung zeigen die vier Ansichten „Für diese Sensoren gibt es keine Stundenwerte“. **Alle anderen müssen nichts umstellen**, und auch die übrigen Ansichten sind nicht betroffen.
 
 ---
 

@@ -3,11 +3,11 @@
 import { LitElement, html, svg, css } from 'lit';
 import { FORECAST_KEYS, LAYOUTS, effectiveConfig } from './constants.js';
 import { ClockPvForecastCardEditor } from './editor.js';
-import { fetchActualByHour, fetchHourly, hourlyFromAttributes } from './hourly.js';
+import { fetchActualByHour, fetchHourly, hourlyFromAttributes, isSolcastSite } from './hourly.js';
 import { layoutStyles, renderClock, renderCurve, renderHeatmap, renderRange, renderRidge, renderSuns } from './layouts.js';
 import { textsFor } from './translations.js';
 
-const CARD_VERSION = "3.0.0";
+const CARD_VERSION = "3.0.1";
 console.info(`📦 clock-pv-forecast-card v${CARD_VERSION} loaded`);
 
 // Energy units that can be converted into each other.
@@ -73,8 +73,9 @@ class ClockPvForecastCard extends LitElement {
 
   updated() {
     if (!this.hass || !this.config || this._configError || !LAYOUTS[this.config.layout].hourly) return;
-    for (const { offset, entity } of this._forecastItems()) {
-      if (!hourlyFromAttributes(this.hass.states[entity], offset)) {
+    for (const { offset, entity, attribute } of this._forecastItems()) {
+      // What can be loaded is always the total of all sites.
+      if (!isSolcastSite(attribute) && !hourlyFromAttributes(this.hass.states[entity], offset, attribute)) {
         this._load(`hourly ${entity}`, this.hass.states[entity]?.last_updated, 15, () => fetchHourly(this.hass, entity));
       }
     }
@@ -94,8 +95,9 @@ class ClockPvForecastCard extends LitElement {
   }
 
   // Hourly forecast of a day in kWh: { value, low, high }, each an array of 24 numbers, or null.
-  _hourly({ entity, offset }) {
-    return hourlyFromAttributes(this.hass.states[entity], offset) || hourlyFromAttributes({ attributes: this._remote[`hourly ${entity}`]?.data || {} }, offset);
+  _hourly({ entity, offset, attribute }) {
+    return hourlyFromAttributes(this.hass.states[entity], offset, attribute)
+      || hourlyFromAttributes({ attributes: this._remote[`hourly ${entity}`]?.data || {} }, offset, attribute);
   }
 
   _actualByHour() {
