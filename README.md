@@ -175,13 +175,13 @@ entity_tomorrow: sensor.solcast_pv_forecast_forecast_tomorrow
 value_attribute: 01fc_e58d_8bb6_4f7f
 ```
 > [!IMPORTANT]
-> **Solcast users who show a single site with `value_attribute`: please change one setting in Solcast.**
+> **Only if you have several Solcast sites and show them separately (site id in `value_attribute`): please change one setting in Solcast.**
 > The views `clock`, `curve`, `heatmap` and `ridge` need the attribute **“Detailed by site”**. It is **off by default**.
 >
 > 1. Open `Settings → Devices & services → Solcast PV Forecast → Configure`.
 > 2. Enable **“Detailed by site”** in addition to the attributes that are already on. “By site” and “Hourly detail” or “Half-hourly detail” have to stay on.
 >
-> Without it, these four views show “No hourly values available for these sensors”. **Everyone else does not have to change anything**, and neither do the other views.
+> Without it, these four views show “No hourly values available for these sensors”. **With only one site, or if you show the total of all sites, you do not have to change anything.** The other views are not affected.
 
 ---
 
@@ -332,13 +332,13 @@ entity_tomorrow: sensor.solcast_pv_forecast_prognose_morgen
 value_attribute: 01fc_e58d_8bb6_4f7f
 ```
 > [!IMPORTANT]
-> **Für alle, die mit `value_attribute` einen einzelnen Solcast-Standort anzeigen: Bitte eine Einstellung in Solcast ändern.**
+> **Nur wenn du mehrere Solcast-Standorte hast und sie getrennt anzeigst (Standort-ID in `value_attribute`): Bitte ändere eine Einstellung in Solcast.**
 > Die Ansichten `clock`, `curve`, `heatmap` und `ridge` brauchen das Attribut **„Detailliert nach Standort“**. Es ist **ab Werk ausgeschaltet**.
 >
 > 1. Öffne `Einstellungen → Geräte & Dienste → Solcast PV Forecast → Konfigurieren`.
 > 2. Aktiviere **„Detailliert nach Standort“** zusätzlich zu den bereits aktiven Attributen. „Nach Standort“ und die stündlichen oder halbstündlichen Details müssen aktiv bleiben.
 >
-> Ohne diese Einstellung zeigen die vier Ansichten „Für diese Sensoren gibt es keine Stundenwerte“. **Alle anderen müssen nichts umstellen**, und auch die übrigen Ansichten sind nicht betroffen.
+> Ohne diese Einstellung zeigen die vier Ansichten „Für diese Sensoren gibt es keine Stundenwerte“. **Mit nur einem Standort oder wenn du die Summe aller Standorte anzeigst, musst du nichts umstellen.** Die übrigen Ansichten sind nicht betroffen.
 
 ---
 
