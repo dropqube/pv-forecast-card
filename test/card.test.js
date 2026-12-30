@@ -13,7 +13,7 @@ const near = (list, expected) => { assert.equal(list.length, expected.length); l
 
 let env, card;
 before(async () => { env = await openBrowser(); card = await env.openCard('clock_pv_forecast_card.js'); });
-after(async () => { assert.deepEqual(card.errors, []); await env.browser.close(); });
+after(async () => { await env.browser.close(); assert.deepEqual(card.errors, []); });
 const render = (config, locale) => card.render({ ...base, ...config }, states, locale);
 
 test('actual production above every forecast is not cut off', async () => {
@@ -54,17 +54,6 @@ test('narrow cards keep room for the bar', async () => {
   const width = await small.page.evaluate(() => document.querySelector('clock-pv-forecast-card').shadowRoot.querySelector('.bar-container').offsetWidth);
   assert.ok(width > 40, `bar is only ${width}px wide`);
 });
-test('editor keeps commas inside rgb() colors', async () => {
-  const thresholds = await card.page.evaluate(() => {
-    const editor = document.createElement('clock-pv-forecast-card-editor');
-    editor.hass = {}; editor.setConfig({});
-    let config; editor.addEventListener('config-changed', e => { config = e.detail.config; });
-    editor._valueChanged({ detail: { value: { color_thresholds_manual: '0:rgb(1, 2, 3), 10:red' } } });
-    return config.color_thresholds;
-  });
-  assert.deepEqual(thresholds, [{ value: 0, color: 'rgb(1, 2, 3)' }, { value: 10, color: 'red' }]);
-});
-
 test('columns: heights, values and missing sensors', async () => {
   const r = await card.render({ ...week, layout: 'columns', max_value: 40, entity_actual_today: 'sensor.actual', entity_remaining: 'sensor.remaining' }, states);
   near(r.columns, [70, 30, 85, 0, 70, 30, 85]);
@@ -91,7 +80,7 @@ test('ring: works without today and with a missing sensor', async () => {
 test('new layouts fit a phone, also with 13 days', async () => {
   const phone = await env.openCard('clock_pv_forecast_card.js', { width: 320 });
   const all = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`entity_day${i + 3}`, 'sensor.d3']));
-  for (const layout of ['columns', 'ring']) {
+  for (const layout of ['columns', 'ring', 'range', 'suns', 'heatmap', 'ridge']) {
     for (const display_mode of ['weekday', 'date_weekday', 'relative']) {
       assert.equal((await phone.render({ ...base, ...all, layout, display_mode, entity_actual_today: 'sensor.actual' }, states)).overflow, false, `${layout} ${display_mode}`);
     }

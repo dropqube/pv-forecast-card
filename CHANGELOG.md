@@ -1,22 +1,40 @@
 # Changelog
 
-## 2.2.0
+## 3.0.0
 
-### New
-- Option `layout` with `columns` and `ring`. The default is `bars`, so existing cards keep their look.
-- The card brings its own copy of Lit and no longer takes it from inside Home Assistant.
+**All previous styles are still available.** Bars remain the default, no option was removed or renamed, and no configuration has to be changed.
+
+### New: eight views
+
+| **Bars** `bars`<br>The classic, unchanged default<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/bars.png" alt="Bars" width="260"> | **Columns** `columns`<br>The days side by side<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/columns.png" alt="Columns" width="260"> | **Ring** `ring`<br>Progress of today and an outlook<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/ring.png" alt="Ring" width="260"> |
+|:--|:--|:--|
+| **Range** `range`<br>Low to high estimate per day<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/range.png" alt="Range" width="260"> | **Suns** `suns`<br>The larger, the higher the yield<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/suns.png" alt="Suns" width="260"> | **Sun clock** `clock`<br>Today on a 24-hour dial with the best hours<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/clock.png" alt="Sun clock" width="260"> |
+| **Day curve** `curve`<br>Forecast and actual production<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/curve.png" alt="Day curve" width="260"> | **Heatmap** `heatmap`<br>Days by hours, good for planning<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/heatmap.png" alt="Heatmap" width="260"> | **Mountains** `ridge`<br>The course of each day<br><img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/ridge.png" alt="Mountains" width="260"> |
+
+Select them in the editor or with `layout`. `clock`, `curve`, `heatmap` and `ridge` need hourly values, which the card reads from Solcast, Open-Meteo, Forecast.Solar and integrations selected in the energy dashboard.
+
+### New: the editor
+
+<img src="https://raw.githubusercontent.com/dropqube/pv-forecast-card/main/docs/editor.png" alt="The new editor" width="640">
+
+- Pick the view first. Only settings that have an effect there are shown; all others stay saved.
+- English and German, with short explanations.
+- Color pickers and a list for the color levels instead of text such as `0:red, 10:yellow`. CSS variables still work as text.
+- New options: `layout`, `forecast_color`, `best_hours`, `range_low_attribute`, `range_high_attribute`.
+
+### What may look different after the update
+
+- Bars get shorter if the actual production or the `forecast_attribute` is higher than every forecast and `max_value`, because the scale now includes them.
+- With `scale_mode: daily`, the actual row uses the same scale as today's row.
+- Sensors in Wh, kWh and MWh can be mixed. If you balanced this with `max_value` or `color_thresholds`, check those values. Cards whose forecast sensors all use one unit keep their scale.
+- Numbers follow the number format of the Home Assistant user profile.
+- Day labels wrap if they need more than 45 % of the card width.
 
 ### Fixed
-- Actual production above every forecast is no longer cut off at 100 %.
-- With `scale_mode: daily`, the actual bar uses the same scale as today's row.
-- A `forecast_attribute` above the forecast (e.g. `estimate90`) is no longer cut off in the `fixed` and `auto` modes.
-- Sensors in Wh, kWh and MWh can be mixed.
-- Tooltips of the actual and remaining rows no longer say "Forecast".
-- Numbers follow the number format set in the Home Assistant user profile.
-- Editor: colors such as `rgb(1, 2, 3)` work in the color tiers, and clearing a field restores its default at once.
-- Long day labels wrap on narrow cards instead of squeezing the bar.
-- Animations respect the system setting for reduced motion.
-- README: the Solcast attribute is called `estimate10`, not `pv_estimate10`.
 
-### What may look different
-Bars get shorter if the actual production or the `forecast_attribute` is higher than every forecast and `max_value`, because the scale now includes them. Numbers change if the number format in the user profile differs from the language. Day labels wrap if they need more than 45 % of the card width.
+- Actual production above every forecast is no longer cut off, nor is a `forecast_attribute` such as `estimate90` in the `fixed` and `auto` modes.
+- Tooltips of the actual and remaining rows no longer say "Forecast".
+- Colors such as `rgb(1, 2, 3)` no longer break the color levels in the editor.
+- Animations respect the system setting for reduced motion.
+- The card brings its own copy of Lit instead of taking it from inside Home Assistant, so updates of Home Assistant are less likely to break it.
+- README: the Solcast attribute is called `estimate10`, not `pv_estimate10`.

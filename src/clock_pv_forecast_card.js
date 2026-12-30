@@ -1,12 +1,13 @@
 // Source of the card. The file users install, clock_pv_forecast_card.js in the
 // repository root, is built from this one with "npm run build".
 import { LitElement, html, svg, css } from 'lit';
+import { FORECAST_KEYS, LAYOUTS, effectiveConfig } from './constants.js';
+import { ClockPvForecastCardEditor } from './editor.js';
+import { fetchActualByHour, fetchHourly, hourlyFromAttributes } from './hourly.js';
+import { layoutStyles, renderClock, renderCurve, renderHeatmap, renderRange, renderRidge, renderSuns } from './layouts.js';
 
-const CARD_VERSION = "2.2.0";
+const CARD_VERSION = "3.0.0";
 console.info(`📦 clock-pv-forecast-card v${CARD_VERSION} loaded`);
-
-// All supported forecast entity keys, in day order (today = offset 0).
-const FORECAST_KEYS = ['entity_today', 'entity_tomorrow', ...Array.from({ length: 11 }, (_, i) => `entity_day${i + 3}`)];
 
 // Energy units that can be converted into each other.
 const ENERGY_UNITS = { Wh: 0.001, kWh: 1, MWh: 1000 };
@@ -14,19 +15,17 @@ const ENERGY_UNITS = { Wh: 0.001, kWh: 1, MWh: 1000 };
 // Number format settings of the Home Assistant user profile.
 const NUMBER_LOCALES = { comma_decimal: ['en-US', 'en'], decimal_comma: ['de', 'es', 'it'], space_comma: ['fr', 'sv', 'cs'], quote_decimal: ['de-CH'] };
 
-const LAYOUTS = ['bars', 'columns', 'ring'];
-
 const translations = {
-  en: { of: "of", forecast: "Forecast", remaining: "Remaining", last_updated: "Last updated", today: "Today", tomorrow: "Tomorrow", error_config: "Configuration Error", error_entity: "At least one forecast entity must be defined", unavailable: "Unavailable", unknown: "Unknown", actual: "Actual", config_required: "Configuration is required" },
-  de: { of: "von", forecast: "Prognose", remaining: "Rest", last_updated: "Zuletzt aktualisiert", today: "Heute", tomorrow: "Morgen", error_config: "Konfigurationsfehler", error_entity: "Mindestens eine Prognose-Entität muss definiert sein", unavailable: "Nicht verfügbar", unknown: "Unbekannt", actual: "Ist", config_required: "Konfiguration erforderlich" },
-  fr: { of: "sur", forecast: "Prévisions", remaining: "Restant", last_updated: "Dernière mise à jour", today: "Aujourd'hui", tomorrow: "Demain", error_config: "Erreur de configuration", error_entity: "Au moins une entité de prévision doit être définie", unavailable: "Indisponible", unknown: "Inconnu", actual: "Réel", config_required: "Configuration requise" },
-  es: { of: "de", forecast: "Pronóstico", remaining: "Restante", last_updated: "Última actualización", today: "Hoy", tomorrow: "Mañana", error_config: "Error de configuración", error_entity: "Debe definirse al menos una entidad de pronóstico", unavailable: "No disponible", unknown: "Desconocido", actual: "Real", config_required: "Se requiere configuración" },
-  it: { of: "di", forecast: "Previsione", remaining: "Rimanente", last_updated: "Ultimo aggiornamento", today: "Oggi", tomorrow: "Domani", error_config: "Errore di configurazione", error_entity: "Deve essere definita almeno un'entità di previsione", unavailable: "Non disponibile", unknown: "Sconosciuto", actual: "Effettivo", config_required: "Configurazione richiesta" },
-  nl: { of: "van", forecast: "Verwachting", remaining: "Resterend", last_updated: "Laatst bijgewerkt", today: "Vandaag", tomorrow: "Morgen", error_config: "Configuratiefout", error_entity: "Ten minste één prognose-entiteit moet worden gedefinieerd", unavailable: "Niet beschikbaar", unknown: "Onbekend", actual: "Werkelijk", config_required: "Configuratie vereist" }
+  en: { best: "Best {n} h", no_hourly: "No hourly values available for these sensors", no_range: "The sensors have no attribute for the range", expected: "expected", now: "Now", of: "of", forecast: "Forecast", remaining: "Remaining", last_updated: "Last updated", today: "Today", tomorrow: "Tomorrow", error_config: "Configuration Error", error_entity: "At least one forecast entity must be defined", unavailable: "Unavailable", unknown: "Unknown", actual: "Actual", config_required: "Configuration is required" },
+  de: { best: "Beste {n} Std.", no_hourly: "Für diese Sensoren gibt es keine Stundenwerte", no_range: "Den Sensoren fehlt das Attribut für die Spannweite", expected: "erwartet", now: "Jetzt", of: "von", forecast: "Prognose", remaining: "Rest", last_updated: "Zuletzt aktualisiert", today: "Heute", tomorrow: "Morgen", error_config: "Konfigurationsfehler", error_entity: "Mindestens eine Prognose-Entität muss definiert sein", unavailable: "Nicht verfügbar", unknown: "Unbekannt", actual: "Ist", config_required: "Konfiguration erforderlich" },
+  fr: { best: "Meilleures {n} h", no_hourly: "Aucune valeur horaire pour ces capteurs", no_range: "Les capteurs n'ont pas d'attribut pour la plage", expected: "attendus", now: "Maintenant", of: "sur", forecast: "Prévisions", remaining: "Restant", last_updated: "Dernière mise à jour", today: "Aujourd'hui", tomorrow: "Demain", error_config: "Erreur de configuration", error_entity: "Au moins une entité de prévision doit être définie", unavailable: "Indisponible", unknown: "Inconnu", actual: "Réel", config_required: "Configuration requise" },
+  es: { best: "Mejores {n} h", no_hourly: "No hay valores por hora para estos sensores", no_range: "Los sensores no tienen atributo para el rango", expected: "previstos", now: "Ahora", of: "de", forecast: "Pronóstico", remaining: "Restante", last_updated: "Última actualización", today: "Hoy", tomorrow: "Mañana", error_config: "Error de configuración", error_entity: "Debe definirse al menos una entidad de pronóstico", unavailable: "No disponible", unknown: "Desconocido", actual: "Real", config_required: "Se requiere configuración" },
+  it: { best: "Migliori {n} h", no_hourly: "Nessun valore orario per questi sensori", no_range: "I sensori non hanno l'attributo per l'intervallo", expected: "previsti", now: "Ora", of: "di", forecast: "Previsione", remaining: "Rimanente", last_updated: "Ultimo aggiornamento", today: "Oggi", tomorrow: "Domani", error_config: "Errore di configurazione", error_entity: "Deve essere definita almeno un'entità di previsione", unavailable: "Non disponibile", unknown: "Sconosciuto", actual: "Effettivo", config_required: "Configurazione richiesta" },
+  nl: { best: "Beste {n} uur", no_hourly: "Geen uurwaarden voor deze sensoren", no_range: "De sensoren hebben geen attribuut voor de bandbreedte", expected: "verwacht", now: "Nu", of: "van", forecast: "Verwachting", remaining: "Resterend", last_updated: "Laatst bijgewerkt", today: "Vandaag", tomorrow: "Morgen", error_config: "Configuratiefout", error_entity: "Ten minste één prognose-entiteit moet worden gedefinieerd", unavailable: "Niet beschikbaar", unknown: "Onbekend", actual: "Werkelijk", config_required: "Configuratie vereist" }
 };
 
 class ClockPvForecastCard extends LitElement {
-  static properties = { hass: {}, config: {} };
+  static properties = { hass: {}, config: {}, _refresh: { state: true } };
 
   static getConfigElement() {
     return document.createElement("clock-pv-forecast-card-editor");
@@ -36,7 +35,7 @@ class ClockPvForecastCard extends LitElement {
     return {
       entity_today: "sensor.energy_production_today",
       entity_tomorrow: "sensor.energy_production_tomorrow",
-      max_value: 50,
+      scale_mode: "auto",
       display_mode: "weekday",
       bar_style: "gradient",
       bar_type: "smooth"
@@ -46,7 +45,7 @@ class ClockPvForecastCard extends LitElement {
   // Masonry view: 1 unit = 50px. Each row is roughly 22px high plus padding/header.
   getCardSize() {
     if (!this.config) return 1;
-    if (this.config.layout !== 'bars') return (this.config.layout === 'ring' ? 5 : 4) + (this.config.title ? 1 : 0);
+    if (this.config.layout !== 'bars') return ({ ring: 5, clock: 7, suns: 3 }[this.config.layout] || 4) + (this.config.title ? 1 : 0);
     let rows = FORECAST_KEYS.filter(k => this.config[k]).length;
     if (this.config.entity_remaining && this.config.remaining_indicator === 'bar') rows++;
     if (this.config.entity_actual_today && this.config.actual_indicator === 'bar') rows++;
@@ -65,6 +64,63 @@ class ClockPvForecastCard extends LitElement {
     this._dateCache = {};
     this._cacheDate = new Date().toDateString();
     this._configError = null;
+    this._remote = {};
+    this._refresh = 0;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    // The clock and the curve move with the time, also when no sensor changes.
+    this._timer = setInterval(() => { if (LAYOUTS[this.config?.layout]?.todayOnly) this._refresh++; }, 60000);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearInterval(this._timer);
+  }
+
+  updated() {
+    if (!this.hass || !this.config || this._configError || !LAYOUTS[this.config.layout].hourly) return;
+    for (const { offset, entity } of this._forecastItems()) {
+      if (!hourlyFromAttributes(this.hass.states[entity], offset)) {
+        this._load(`hourly ${entity}`, this.hass.states[entity]?.last_updated, 15, () => fetchHourly(this.hass, entity));
+      }
+    }
+    const actual = this._entityId('entity_actual_today');
+    if (this.config.layout === 'curve' && actual) this._load(`actual ${actual}`, new Date().toDateString(), 5, () => fetchActualByHour(this.hass, actual));
+  }
+
+  // Load something once per version and at most every few minutes. A failure counts as "nothing there".
+  _load(key, version, minutes, fetch) {
+    const known = this._remote[key];
+    if (known && known.version === version && Date.now() - known.time < minutes * 60000) return;
+    this._remote[key] = { version, time: Date.now(), data: known?.data };
+    fetch().catch(() => null).then(data => {
+      this._remote[key] = { ...this._remote[key], data };
+      this._refresh++;
+    });
+  }
+
+  // Hourly forecast of a day in kWh: { value, low, high }, each an array of 24 numbers, or null.
+  _hourly({ entity, offset }) {
+    return hourlyFromAttributes(this.hass.states[entity], offset) || hourlyFromAttributes({ attributes: this._remote[`hourly ${entity}`]?.data || {} }, offset);
+  }
+
+  _actualByHour() {
+    const entity = this._entityId('entity_actual_today');
+    const data = entity && this._remote[`actual ${entity}`]?.data;
+    const factor = ENERGY_UNITS[entity && this._entityUnit(entity)] || 1;
+    return data ? data.map(v => v * factor) : null;
+  }
+
+  // Configured forecast sensors in day order.
+  _forecastItems() {
+    const items = [];
+    FORECAST_KEYS.forEach((key, offset) => {
+      const entity = this._entityId(key);
+      if (entity) items.push({ offset, entity, attribute: this._valueAttribute(key) });
+    });
+    return LAYOUTS[this.config.layout].todayOnly ? items.filter(i => i.offset === 0) : items;
   }
 
   _localize(key) {
@@ -75,52 +131,7 @@ class ClockPvForecastCard extends LitElement {
 
   setConfig(config) {
     if (!config) { this._configError = "config_missing"; return; }
-    // A cleared editor field arrives as undefined and must not override the default.
-    const given = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined));
-    this.config = {
-      layout: 'bars',
-      animation_duration: '1s',
-      bar_color_start: '#3498db',
-      bar_color_end: '#2ecc71',
-      bar_style: 'gradient',
-      bar_type: 'smooth',
-      color_thresholds: [{ value: 0, color: '#e74c3c' }, { value: 10, color: '#f1c40f' }, { value: 20, color: '#2ecc71' }],
-      remaining_color_start: '#999999',
-      remaining_color_end: '#cccccc',
-      remaining_threshold: null,
-      remaining_low_color_start: '#e74c3c',
-      remaining_low_color_end: '#e67e22',
-      remaining_blink: false,
-      max_value: 100,
-      weekday_format: 'short',
-      display_mode: 'weekday',
-      date_format: 'short',
-      relative_plus_one: false,
-      day_column_width: '',
-      entity_remaining: null,
-      remaining_label: null,
-      remaining_indicator: 'bar',
-      remaining_inverted: false,
-      marker_color: '#2c3e50',
-      gradient_fixed: false,
-      show_tooltips: false,
-      scale_mode: 'fixed',
-      forecast_attribute: null,
-      show_attribute_value: false,
-      attribute_color: '#f39c12',
-      bar_shape: 'rounded',
-      title: null,
-      value_attribute: null,
-      entity_actual_today: null,
-      actual_label: null,
-      actual_indicator: 'bar',
-      actual_color: '#8e44ad',
-      value_font_size: null,
-      day_font_size: null,
-      ...given
-    };
-    // Unknown layouts fall back to the classic bars.
-    if (!LAYOUTS.includes(this.config.layout)) this.config.layout = 'bars';
+    this.config = effectiveConfig(config);
 
     const hasEntity = FORECAST_KEYS.some(key => this._entityId(key));
     this._configError = hasEntity ? null : "entity_missing";
@@ -189,11 +200,13 @@ class ClockPvForecastCard extends LitElement {
     return this._toScale(this._numericValue(this.hass.states[entity], this._valueAttribute(key)), entity);
   }
 
-  // Value of the info attribute (forecast_attribute) in the unit of the scale.
-  _scaledInfoAttribute(entity) {
-    if (!this.config.forecast_attribute) return NaN;
-    return this._toScale(parseFloat(this.hass.states[entity]?.attributes?.[this.config.forecast_attribute]), entity);
+  // Value of an attribute in the unit of the scale.
+  _scaledAttribute(entity, attribute) {
+    if (!attribute) return NaN;
+    return this._toScale(parseFloat(this.hass.states[entity]?.attributes?.[attribute]), entity);
   }
+
+  _scaledInfoAttribute(entity) { return this._scaledAttribute(entity, this.config.forecast_attribute); }
 
   // In 'daily' mode today's row and the actual row share one scale.
   _todayMax() {
@@ -208,7 +221,7 @@ class ClockPvForecastCard extends LitElement {
   }
 
   shouldUpdate(changedProperties) {
-    if (changedProperties.has('config')) return true;
+    if (changedProperties.has('config') || changedProperties.has('_refresh')) return true;
     // Day labels change at midnight even if no entity changes.
     if (this._cacheDate !== new Date().toDateString()) return true;
     if (changedProperties.has('hass')) {
@@ -249,12 +262,7 @@ class ClockPvForecastCard extends LitElement {
 
     if (!this.hass) return html``;
 
-    const forecast = [];
-    FORECAST_KEYS.forEach((key, offset) => {
-      const entity = this._entityId(key);
-      if (entity) forecast.push({ offset, entity, attribute: this._valueAttribute(key) });
-    });
-
+    const forecast = this._forecastItems();
     const maxValue = this._getForecastMaxValue();
 
     const fontVars = [
@@ -265,8 +273,8 @@ class ClockPvForecastCard extends LitElement {
     if (this.config.layout !== 'bars') {
       return html`
         <ha-card .header=${this.config.title || undefined}>
-          <div class="layout-${this.config.layout}" style="${fontVars}">
-            ${this.config.layout === 'ring' ? this._renderRing(forecast, maxValue) : this._renderColumns(forecast, maxValue)}
+          <div class="layout-${this.config.layout} ${this.config.title ? 'titled' : ''}" style="${fontVars}">
+            ${this._renderLayout(forecast, maxValue)}
           </div>
         </ha-card>`;
     }
@@ -555,6 +563,19 @@ class ClockPvForecastCard extends LitElement {
 
   _formatValue(value, entity) { return `${this._formatNumberOnly(value)} ${this._entityUnit(entity)}`; }
 
+  _renderLayout(forecast, maxValue) {
+    switch (this.config.layout) {
+      case 'columns': return this._renderColumns(forecast, maxValue);
+      case 'ring': return this._renderRing(forecast, maxValue);
+      case 'range': return renderRange(this, forecast, maxValue);
+      case 'suns': return renderSuns(this, forecast, maxValue);
+      case 'clock': return renderClock(this, forecast);
+      case 'curve': return renderCurve(this, forecast);
+      case 'heatmap': return renderHeatmap(this, forecast);
+      default: return renderRidge(this, forecast);
+    }
+  }
+
   // ---------- Layout "columns" ----------
 
   // Forecast of one day for the columns and ring layouts, in the unit of the scale.
@@ -577,7 +598,7 @@ class ClockPvForecastCard extends LitElement {
     const digits = days.length > 7 ? 0 : 1;
     const actual = this._scaledValue('entity_actual_today');
     const shape = `shape-${this.config.bar_shape || 'rounded'}`;
-    const fixed = this.config.gradient_fixed || this.config.bar_style === 'tiered';
+    const fixed = this.config.bar_style === 'tiered' || (this.config.bar_style === 'gradient' && this.config.gradient_fixed);
 
     return html`
       <div class="columns ${days.length > 7 ? 'dense' : ''}" role="list" aria-label="${this._localize('forecast')}">
@@ -645,7 +666,7 @@ class ClockPvForecastCard extends LitElement {
   }
 
   _dayColor(value) {
-    return this.config.bar_style === 'gradient' ? this.config.bar_color_end : this._getThresholdColor(value);
+    return this.config.bar_style === 'gradient' ? this.config.forecast_color : this._getThresholdColor(value);
   }
 
   _renderRing(forecast, maxValue) {
@@ -728,15 +749,15 @@ class ClockPvForecastCard extends LitElement {
     if (!this.hass || !this.config) return 100;
 
     const configMax = parseFloat(this.config.max_value);
+    const extra = { bars: this.config.forecast_attribute, columns: this.config.forecast_attribute, range: this.config.range_high_attribute }[this.config.layout];
     // Actual production and the info attribute (e.g. estimate90) count as well, so they are never cut off.
     const values = [...FORECAST_KEYS, 'entity_actual_today']
-      .flatMap(key => [this._scaledValue(key), key === 'entity_actual_today' ? NaN : this._scaledInfoAttribute(this._entityId(key))])
+      .flatMap(key => [this._scaledValue(key), key === 'entity_actual_today' ? NaN : this._scaledAttribute(this._entityId(key), extra)])
       .filter(v => !isNaN(v));
 
     const dataMax = values.length > 0 ? Math.max(...values) : 0;
 
-    // 'daily' only makes sense for bars; the other layouts compare days and use 'auto' instead.
-    if (this.config.scale_mode === 'auto' || (this.config.scale_mode === 'daily' && this.config.layout !== 'bars')) {
+    if (this.config.scale_mode === 'auto') {
       return dataMax > 0 ? this._roundUp5(dataMax) : 100;
     }
 
@@ -760,7 +781,7 @@ class ClockPvForecastCard extends LitElement {
   }
 
 
-  static styles = css`
+  static styles = [layoutStyles, css`
     .forecast-rows { display: grid; grid-template-columns: fit-content(45%) 1fr auto; row-gap: 0.4em; column-gap: 0.8em; padding: 1em; isolation: isolate; align-items: center; }
     .forecast-row { display: contents; }
     .forecast-row.error > * { opacity: 0.6; }
@@ -797,6 +818,7 @@ class ClockPvForecastCard extends LitElement {
 
     /* Layouts "columns" and "ring" */
     .layout-columns, .layout-ring { padding: 1em; color: var(--primary-text-color); }
+    .titled { padding-top: 0; }
     .columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6em; }
     .columns.dense { gap: 0.25em; }
     .column { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
@@ -842,387 +864,7 @@ class ClockPvForecastCard extends LitElement {
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     @media (max-width: 480px) { .forecast-rows { row-gap: 0.2em; padding: 0.5em; } .remaining-dot { width: 8px; height: 8px; border-width: 1px; } .remaining-text-inside { font-size: 0.6em; } .value { font-size: var(--pv-value-font-size, 0.75em); width: 3.5em; } .day { font-size: var(--pv-day-font-size, 0.85em); } .tooltip { top: -50px; font-size: 0.7em; } }
     @media (max-width: 320px) { .forecast-rows { row-gap: 0.1em; column-gap: 0.4em; padding: 0.3em; } .remaining-dot { width: 6px; height: 6px; border-width: 1px; } .remaining-text-inside { font-size: 0.55em; } }
-  `;
-}
-
-//
-// EDITOR CLASS (FULL OPTIONS)
-//
-const ENTITY_CONFIG_KEYS = [...FORECAST_KEYS, 'entity_remaining', 'entity_actual_today'];
-
-class ClockPvForecastCardEditor extends LitElement {
-  static properties = { hass: {}, _config: {} };
-
-  setConfig(config) {
-    this._config = { ...config };
-
-    // SMART INITIALIZATION: Don't overwrite what the user is currently typing
-    if (this._manualTiers === undefined) {
-      if (this._config.color_thresholds) {
-        this._manualTiers = this._config.color_thresholds
-          .map(t => `${t.value}:${t.color}`)
-          .join(', ');
-      } else {
-        this._manualTiers = '';
-      }
-    }
-  }
-
-  _valueChanged(ev) {
-    if (!this._config || !this.hass) return;
-    let config = { ...ev.detail.value };
-
-    // Entities written in YAML as { entity, attribute } are shown as plain ids in the form.
-    // Keep the object form as long as the entity itself was not changed.
-    for (const key of ENTITY_CONFIG_KEYS) {
-      const orig = this._config[key];
-      if (orig && typeof orig === 'object' && config[key] === orig.entity) config[key] = orig;
-    }
-
-    // Update our local buffer
-    this._manualTiers = config.color_thresholds_manual || '';
-
-    // Parse it ONLY for the config sync
-    if (this._manualTiers.trim()) {
-      config.color_thresholds = this._manualTiers
-        .split(/,(?![^(]*\))/) // not the commas inside rgb(1, 2, 3)
-        .map(s => {
-          const parts = s.split(':');
-          if (parts.length < 2) return null;
-          const v = parseFloat(parts[0].trim());
-          const c = parts[1].trim();
-          return isNaN(v) ? null : { value: v, color: c };
-        })
-        .filter(t => t !== null);
-    } else {
-      // Field cleared: fall back to the built-in default tiers.
-      delete config.color_thresholds;
-    }
-
-    // The helper field only lives in the editor; it is not written to the card config.
-    delete config.color_thresholds_manual;
-
-    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config } }));
-  }
-
-  _computeLabel = (schema) => {
-    const labelMap = {
-      entity_today: "Today's Forecast (Required)",
-      entity_tomorrow: "Tomorrow's Forecast",
-      ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`entity_day${i + 3}`, `Day ${i + 3} Entity`])),
-
-      title: "Card Title (Optional)",
-      value_attribute: "Value Attribute (optional, e.g. a Solcast site id)",
-      value_font_size: "Value Font Size (e.g. 0.85em, 12px)",
-      day_font_size: "Day Label Font Size (e.g. 1em)",
-      entity_actual_today: "Actual Production Today Entity",
-      actual_label: "Actual Label (Optional)",
-      actual_indicator: "Actual Indicator Type",
-      actual_color: "Actual Color (Hex)",
-
-      entity_remaining: "Remaining Energy Entity",
-      remaining_indicator: "Indicator Type",
-      remaining_inverted: "Invert (Countdown Mode)",
-      remaining_label: "Remaining Label (Optional)",
-      remaining_threshold: "Low Threshold (kWh)",
-      remaining_blink: "Blink if Low",
-      layout: "Layout",
-      scale_mode: "Scaling Mode",
-      max_value: "Max Value (kWh)",
-      forecast_attribute: "Info Attribute (e.g. estimate10 for solcast users)",
-      show_attribute_value: "Show Attribute Value Text",
-      attribute_color: "Attribute Color (Hex)",
-      display_mode: "Display Mode",
-      bar_style: "Bar Color Style",
-      bar_type: "Bar Shape Type",
-      bar_shape: "Corner Style",
-      show_tooltips: "Show Tooltips",
-      gradient_fixed: "Fixed Gradient (0-100%)",
-      animation_duration: "Animation Duration (e.g. 1s)",
-
-      weekday_format: "Weekday Format (short/long)",
-      date_format: "Date Format",
-      relative_plus_one: "Relative: Use '+1d' for tomorrow",
-
-      bar_color_start: "Bar Color Start (Hex)",
-      bar_color_end: "Bar Color End (Hex)",
-      marker_color: "Marker Color (Hex)",
-      remaining_color_start: "Remaining Color Start",
-      remaining_color_end: "Remaining Color End",
-      remaining_low_color_start: "Low Warning Color Start",
-      remaining_low_color_end: "Low Warning Color End",
-
-      color_thresholds_manual: "Color Tiers (0:red, 10:yellow)"
-    };
-    return labelMap[schema.name] || schema.name;
-  }
-
-  render() {
-    if (!this.hass || !this._config) return html``;
-
-    // Ensure the form shows our current typing buffer
-    const formData = {
-      ...this._config,
-      color_thresholds_manual: this._manualTiers
-    };
-    for (const key of ENTITY_CONFIG_KEYS) {
-      const v = formData[key];
-      if (v && typeof v === 'object') formData[key] = v.entity;
-    }
-
-    const entitiesSchema = [
-      { name: "title", selector: { text: {} } },
-      { name: "entity_today", selector: { entity: {} } },
-      { name: "entity_tomorrow", selector: { entity: {} } },
-      ...Array.from({ length: 11 }, (_, i) => ({ name: `entity_day${i + 3}`, selector: { entity: {} } })),
-      { name: "value_attribute", selector: { text: {} } },
-    ];
-
-    const displaySchema = [
-      {
-        name: "layout",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "bars", label: "Bars (Default)" },
-              { value: "columns", label: "Columns" },
-              { value: "ring", label: "Ring (Today) + Outlook" }
-            ]
-          }
-        }
-      },
-      { name: "max_value", selector: { number: { mode: "box", min: 1 } } },
-      {
-        name: "scale_mode",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "fixed", label: "Fixed (Max Value)" },
-              { value: "auto", label: "Auto-Scale (Data max)" },
-              { value: "daily", label: "Daily (Each bar 100%)" }
-            ]
-          }
-        }
-      },
-      {
-        name: "display_mode",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "weekday", label: "Weekday" },
-              { value: "date", label: "Date" },
-              { value: "date_weekday", label: "Date + Weekday" },
-              { value: "relative", label: "Relative" }
-            ]
-          }
-        }
-      },
-      {
-        name: "weekday_format",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "short", label: "Short (Mon)" },
-              { value: "long", label: "Long (Monday)" },
-              { value: "narrow", label: "Narrow (M)" }
-            ]
-          }
-        }
-      },
-      {
-        name: "date_format",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "short", label: "Short (12. Jun)" },
-              { value: "numeric", label: "Numeric (12.6.)" }
-            ]
-          }
-        }
-      },
-      { name: "relative_plus_one", selector: { boolean: {} } },
-      { name: "show_tooltips", selector: { boolean: {} } },
-      { name: "animation_duration", selector: { text: {} } },
-      { name: "value_font_size", selector: { text: {} } },
-      { name: "day_font_size", selector: { text: {} } },
-    ];
-
-    const stylingSchema = [
-      {
-        name: "bar_style",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "gradient", label: "Gradient" },
-              { value: "solid", label: "Solid (Thresholds)" },
-              { value: "tiered", label: "Tiered (Thresholds)" }
-            ]
-          }
-        }
-      },
-      { name: "color_thresholds_manual", selector: { text: {} } },
-      {
-        name: "bar_shape",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "rounded", label: "Rounded (Soft)" },
-              { value: "sharp", label: "Rectangular (Sharp)" }
-            ]
-          }
-        }
-      },
-      {
-        name: "bar_type",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "smooth", label: "Smooth (Default)" },
-              { value: "segmented", label: "Segmented (Blocks)" },
-              { value: "digital", label: "Digital (Lines)" }
-            ]
-          }
-        }
-      },
-      { name: "bar_color_start", selector: { text: {} } },
-      { name: "bar_color_end", selector: { text: {} } },
-      { name: "gradient_fixed", selector: { boolean: {} } },
-      { name: "forecast_attribute", selector: { text: {} } },
-      { name: "show_attribute_value", selector: { boolean: {} } },
-      { name: "attribute_color", selector: { text: {} } },
-    ];
-
-    const actualSchema = [
-      { name: "entity_actual_today", selector: { entity: {} } },
-      { name: "actual_label", selector: { text: {} } },
-      {
-        name: "actual_indicator",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "bar", label: "Bar (Row)" },
-              { value: "marker", label: "Marker (Line in today's bar)" }
-            ]
-          }
-        }
-      },
-      { name: "actual_color", selector: { text: {} } },
-    ];
-
-    const remainingSchema = [
-      { name: "entity_remaining", selector: { entity: {} } },
-      { name: "remaining_label", selector: { text: {} } },
-      {
-        name: "remaining_indicator",
-        selector: {
-          select: {
-            mode: "dropdown", options: [
-              { value: "bar", label: "Bar (Row)" },
-              { value: "marker", label: "Marker (Dot)" }
-            ]
-          }
-        }
-      },
-      { name: "remaining_inverted", selector: { boolean: {} } },
-      { name: "remaining_threshold", selector: { number: { mode: "box", min: 0 } } },
-      { name: "remaining_blink", selector: { boolean: {} } },
-      { name: "marker_color", selector: { text: {} } },
-      { name: "remaining_color_start", selector: { text: {} } },
-      { name: "remaining_color_end", selector: { text: {} } },
-      { name: "remaining_low_color_start", selector: { text: {} } },
-      { name: "remaining_low_color_end", selector: { text: {} } }
-    ];
-
-    return html`
-      <div class="editor-container">
-        <div class="section">
-          <div class="section-header">Forecast Entities</div>
-          <ha-form
-            .hass=${this.hass}
-            .data=${formData}
-            .schema=${entitiesSchema}
-            .computeLabel=${this._computeLabel}
-            @value-changed=${this._valueChanged}
-          ></ha-form>
-        </div>
-
-        <div class="section">
-          <div class="section-header">Display Settings</div>
-          <ha-form
-            .hass=${this.hass}
-            .data=${formData}
-            .schema=${displaySchema}
-            .computeLabel=${this._computeLabel}
-            @value-changed=${this._valueChanged}
-          ></ha-form>
-        </div>
-
-        <div class="section">
-          <div class="section-header">Bar Styling</div>
-          <ha-form
-            .hass=${this.hass}
-            .data=${formData}
-            .schema=${stylingSchema}
-            .computeLabel=${this._computeLabel}
-            @value-changed=${this._valueChanged}
-          ></ha-form>
-          <div class="tip">
-            Format: <strong>value:color</strong> (e.g. 0:red, 10:#f1c40f)
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-header">Actual Production Today</div>
-          <ha-form
-            .hass=${this.hass}
-            .data=${formData}
-            .schema=${actualSchema}
-            .computeLabel=${this._computeLabel}
-            @value-changed=${this._valueChanged}
-          ></ha-form>
-        </div>
-
-        <div class="section">
-          <div class="section-header">Remaining Energy</div>
-          <ha-form
-            .hass=${this.hass}
-            .data=${formData}
-            .schema=${remainingSchema}
-            .computeLabel=${this._computeLabel}
-            @value-changed=${this._valueChanged}
-          ></ha-form>
-        </div>
-      </div>
-
-      <style>
-        .editor-container {
-          display: flex;
-          flex-direction: column;
-          gap: 24px;
-        }
-        .section-header {
-          font-weight: bold;
-          font-size: 1.1em;
-          margin-bottom: 12px;
-          padding-bottom: 4px;
-          border-bottom: 1px solid var(--divider-color);
-          color: var(--primary-color);
-        }
-        .section {
-          background: var(--secondary-background-color);
-          padding: 12px;
-          border-radius: 8px;
-        }
-        .tip {
-          margin-top: 8px;
-          font-size: 0.85em;
-          color: var(--secondary-text-color);
-          opacity: 0.8;
-          padding-left: 4px;
-        }
-      </style>
-    `;
-  }
+  `];
 }
 
 // Guard against double registration (e.g. resource added twice).

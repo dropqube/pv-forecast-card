@@ -37,14 +37,15 @@ export async function openBrowser() {
     await page.addScriptTag({ content: await read(file), type: 'module' });
     await page.waitForFunction(() => customElements.get('clock-pv-forecast-card'));
 
-    const render = (config, states, locale = { language: 'de' }) => page.evaluate(async ([config, states, locale]) => {
+    // settle: wait until animations have finished
+    const render = (config, states, locale = { language: 'de' }, settle = true) => page.evaluate(async ([config, states, locale, settle]) => {
       document.body.replaceChildren();
       const card = document.createElement('clock-pv-forecast-card');
       card.setConfig(config);
       card.hass = { states, locale, localize: () => '' };
       document.body.append(card);
       await card.updateComplete;
-      await Promise.all(card.shadowRoot.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished));
+      if (settle) await Promise.all(card.shadowRoot.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished));
       const all = s => [...card.shadowRoot.querySelectorAll(s)];
       const width = document.body.clientWidth;
       return {
@@ -59,7 +60,7 @@ export async function openBrowser() {
         markers: all('.attribute-marker, .actual-marker').map(m => parseFloat(m.style.left)),
         overflow: card.shadowRoot.querySelector('ha-card').scrollWidth > width
       };
-    }, [config, states, locale]).catch(e => { throw new Error(e.message); });
+    }, [config, states, locale, settle]).catch(e => { throw new Error(e.message); });
     return { page, render, errors, screenshot: () => page.screenshot() };
   };
   return { browser, openCard };

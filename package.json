@@ -1,11 +1,11 @@
 {
   "name": "pv-forecast-card",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0",
   "scripts": {
-    "build": "esbuild src/clock_pv_forecast_card.js --bundle --format=esm --target=es2022 --legal-comments=inline --outfile=clock_pv_forecast_card.js",
+    "build": "esbuild src/clock_pv_forecast_card.js --bundle --format=esm --target=es2020 --legal-comments=inline --outfile=clock_pv_forecast_card.js",
     "test": "npm run build && node --test test/*.test.js"
   },
   "devDependencies": {
