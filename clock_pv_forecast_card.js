@@ -4289,7 +4289,7 @@ var layoutStyles = i`
 `;
 
 // src/clock_pv_forecast_card.js
-var CARD_VERSION = "3.0.1";
+var CARD_VERSION = "3.0.2";
 console.info(`\u{1F4E6} clock-pv-forecast-card v${CARD_VERSION} loaded`);
 var ENERGY_UNITS = { Wh: 1e-3, kWh: 1, MWh: 1e3 };
 var NUMBER_LOCALES = { comma_decimal: ["en-US", "en"], decimal_comma: ["de", "es", "it"], space_comma: ["fr", "sv", "cs"], quote_decimal: ["de-CH"] };
