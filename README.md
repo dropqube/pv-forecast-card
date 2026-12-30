@@ -174,7 +174,14 @@ entity_today: sensor.solcast_pv_forecast_forecast_today
 entity_tomorrow: sensor.solcast_pv_forecast_forecast_tomorrow
 value_attribute: 01fc_e58d_8bb6_4f7f
 ```
-In the options of the Solcast integration, enable the attributes “By site”, and for `clock`, `curve`, `heatmap` and `ridge` also “Detailed by site”.
+> [!IMPORTANT]
+> **Solcast users who show a single site with `value_attribute`: please change one setting in Solcast.**
+> The views `clock`, `curve`, `heatmap` and `ridge` need the attribute **“Detailed by site”**. It is **off by default**.
+>
+> 1. Open `Settings → Devices & services → Solcast PV Forecast → Configure`.
+> 2. Enable **“Detailed by site”** in addition to the attributes that are already on. “By site” and “Hourly detail” or “Half-hourly detail” have to stay on.
+>
+> Without it, these four views show “No hourly values available for these sensors”. **Everyone else does not have to change anything**, and neither do the other views.
 
 ---
 
@@ -324,7 +331,14 @@ entity_today: sensor.solcast_pv_forecast_prognose_heute
 entity_tomorrow: sensor.solcast_pv_forecast_prognose_morgen
 value_attribute: 01fc_e58d_8bb6_4f7f
 ```
-Aktiviere in den Optionen der Solcast-Integration die Attribute „Nach Standort“, für `clock`, `curve`, `heatmap` und `ridge` auch „Detailliert nach Standort“.
+> [!IMPORTANT]
+> **Für alle, die mit `value_attribute` einen einzelnen Solcast-Standort anzeigen: Bitte eine Einstellung in Solcast ändern.**
+> Die Ansichten `clock`, `curve`, `heatmap` und `ridge` brauchen das Attribut **„Detailliert nach Standort“**. Es ist **ab Werk ausgeschaltet**.
+>
+> 1. Öffne `Einstellungen → Geräte & Dienste → Solcast PV Forecast → Konfigurieren`.
+> 2. Aktiviere **„Detailliert nach Standort“** zusätzlich zu den bereits aktiven Attributen. „Nach Standort“ und die stündlichen oder halbstündlichen Details müssen aktiv bleiben.
+>
+> Ohne diese Einstellung zeigen die vier Ansichten „Für diese Sensoren gibt es keine Stundenwerte“. **Alle anderen müssen nichts umstellen**, und auch die übrigen Ansichten sind nicht betroffen.
 
 ---
 
