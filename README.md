@@ -30,6 +30,7 @@ The card features a **Full Visual Editor**. You can configure everything directl
 
 | Option | Type | Default | Description |
 |:-----|:-----|:--------|:------------|
+| `layout` | string | `bars` | `bars` (one row per day), `columns` (days side by side) or `ring` (progress of today plus small rings for the following days). See [Layouts](#layouts). |
 | `title` | string | Optional | Card title shown in the header. |
 | `entity_today` | string | Optional* | Sensor for today's forecast. *At least one forecast entity is required. |
 | `entity_tomorrow` | string | Optional | Sensor for tomorrow's forecast. |
@@ -42,7 +43,7 @@ The card features a **Full Visual Editor**. You can configure everything directl
 | `actual_color` | string | `#8e44ad` | Color of the actual bar/marker. |
 | `max_value` | number | `100` | Value (kWh) representing 100% bar width (in `fixed` mode). If a forecast is higher, the scale grows to that value. |
 | `scale_mode` | string | `fixed` | `fixed`, `auto` (globally dynamic), or `daily` (per-row 100%). |
-| `forecast_attribute` | string | Optional | Attribute name to show as a marker on the bar (e.g. `pv_estimate10`). |
+| `forecast_attribute` | string | Optional | Attribute name to show as a marker on the bar (e.g. `estimate10`). |
 | `attribute_color` | string | `#f39c12` | Color of the attribute marker (Hex). |
 | `display_mode` | string | `weekday` | `weekday`, `date`, `date_weekday` (e.g. 12.4. (Sat)), or `relative`. |
 | `weekday_format` | string | `short` | `short` (Mon), `long` (Monday), `narrow` (M). |
@@ -71,6 +72,27 @@ The card features a **Full Visual Editor**. You can configure everything directl
 | `remaining_blink` | boolean | `false` | Blink the bar if below threshold. |
 | `remaining_low_color_start`| string | `#e74c3c` | Low warning color start. |
 | `remaining_low_color_end` | string | `#e67e22` | Low warning color end. |
+
+#### Layouts
+
+![The layouts bars, columns and ring](docs/layouts.png)
+
+`bars` is the default, so existing cards keep their look. All layouts use the same sensors and colors.
+
+- **`columns`**: the actual production today is a line in today's column. From 8 days on, values are shown without decimals.
+- **`ring`**: the large ring shows the share of today's forecast already produced, from `entity_actual_today` or, without it, from `entity_remaining`. With neither, it shows today's forecast on the common scale. `forecast_attribute` is not shown.
+- `scale_mode: daily` works like `auto` in both. `actual_indicator`, `remaining_indicator`, `remaining_blink` and `show_tooltips` only apply to `bars`.
+
+```yaml
+type: custom:clock-pv-forecast-card
+layout: ring
+entity_today: sensor.energy_production_today
+entity_tomorrow: sensor.energy_production_tomorrow
+entity_actual_today: sensor.pv_energy_today
+```
+
+#### Units
+Sensors in Wh, kWh and MWh can be mixed. The scale, `max_value` and `color_thresholds` use the unit of the forecast sensors, or kWh if those are mixed.
 
 #### Example: Solid Colors (Thresholds) - YAML Mode
 ```yaml
@@ -124,6 +146,7 @@ Die Karte verfügt nun über einen **Vollständigen Visuellen Editor**. Alle Ein
 
 | Option | Typ | Standard | Beschreibung |
 |:-----|:-----|:--------|:------------|
+| `layout` | string | `bars` | `bars` (eine Zeile pro Tag), `columns` (Tage als Säulen nebeneinander) oder `ring` (Fortschritt von heute und kleine Ringe für die Folgetage). Siehe [Darstellungen](#darstellungen). |
 | `title` | string | Optional | Kartentitel in der Kopfzeile. |
 | `entity_today` | string | Optional* | Sensor für die heutige Prognose. *Mindestens eine Prognose-Entität ist Pflicht. |
 | `entity_tomorrow` | string | Optional | Sensor für die morgige Prognose. |
@@ -136,7 +159,7 @@ Die Karte verfügt nun über einen **Vollständigen Visuellen Editor**. Alle Ein
 | `actual_color` | string | `#8e44ad` | Farbe von Ist-Balken bzw. -Marker. |
 | `max_value` | Zahl | `100` | Maximalwert für 100% Balkenbreite (im `fixed` Modus). Liegt eine Prognose darüber, wächst die Skala mit. |
 | `scale_mode` | string | `fixed` | `fixed`, `auto` (global dynamisch) oder `daily` (pro Zeile 100%). |
-| `forecast_attribute` | string | Optional | Name des Attributs, das als Marker angezeigt werden soll (z.B. `pv_estimate10`). |
+| `forecast_attribute` | string | Optional | Name des Attributs, das als Marker angezeigt werden soll (z.B. `estimate10`). |
 | `attribute_color` | string | `#f39c12` | Farbe des Attribut-Markers (Hex). |
 | `display_mode` | string | `weekday` | `weekday` (Mo), `date` (12.6.), `date_weekday` (12.4. (Sa.)), `relative` (Heute). |
 | `weekday_format` | string | `short` | `short` (Mo), `long` (Montag), `narrow` (M). |
@@ -166,6 +189,24 @@ Die Karte verfügt nun über einen **Vollständigen Visuellen Editor**. Alle Ein
 | `remaining_low_color_start`| string | `#e74c3c` | Warnfarbe Start. |
 | `remaining_low_color_end` | string | `#e67e22` | Warnfarbe Ende. |
 
+#### Darstellungen
+
+`bars` ist der Standard, bestehende Karten behalten also ihr Aussehen. Alle Darstellungen nutzen dieselben Sensoren und Farben. Ein Bild steht oben unter [Layouts](#layouts).
+
+- **`columns`**: Der tatsächliche Ertrag heute erscheint als Linie in der heutigen Säule. Ab 8 Tagen entfallen die Nachkommastellen.
+- **`ring`**: Der große Ring zeigt, welcher Anteil der heutigen Prognose schon erzeugt ist, berechnet aus `entity_actual_today` oder ersatzweise aus `entity_remaining`. Ohne beide zeigt er die heutige Prognose auf der gemeinsamen Skala. `forecast_attribute` wird nicht angezeigt.
+- `scale_mode: daily` wirkt in beiden wie `auto`. `actual_indicator`, `remaining_indicator`, `remaining_blink` und `show_tooltips` gelten nur für `bars`.
+
+```yaml
+type: custom:clock-pv-forecast-card
+layout: columns
+entity_today: sensor.energy_production_today
+entity_tomorrow: sensor.energy_production_tomorrow
+```
+
+#### Einheiten
+Sensoren in Wh, kWh und MWh dürfen gemischt werden. Skala, `max_value` und `color_thresholds` gelten in der Einheit der Prognose-Sensoren, bei gemischten Einheiten in kWh.
+
 #### Beispiel: Countdown-Marker (Visuell einstellbar)
 
 Nutze diese Einstellung, um den verbleibenden Ertrag als "Countdown" im heutigen Balken anzuzeigen.
@@ -180,6 +221,9 @@ remaining_inverted: true
 ```
 
 ---
+
+### Development
+Edit `src/clock_pv_forecast_card.js`, never the built `clock_pv_forecast_card.js` in the root. `npm ci` and `npx playwright install chromium` set things up, `npm test` builds the card and runs the tests. They also compare the `bars` layout with the released v2.1.0, markup and pixels.
 
 **License:** GPL-3.0
 
