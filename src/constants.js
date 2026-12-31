@@ -24,6 +24,7 @@ export const DEFAULTS = {
   range_low_attribute: 'estimate10',
   range_high_attribute: 'estimate90',
   best_hours: 3,
+  show_sun: false,
   animation_duration: '1s',
   bar_color_start: '#3498db',
   bar_color_end: '#2ecc71',

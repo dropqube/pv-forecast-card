@@ -599,6 +599,7 @@ var DEFAULTS = {
   range_low_attribute: "estimate10",
   range_high_attribute: "estimate90",
   best_hours: 3,
+  show_sun: false,
   animation_duration: "1s",
   bar_color_start: "#3498db",
   bar_color_end: "#2ecc71",
@@ -4059,6 +4060,26 @@ function sunnyHours(card, forecast) {
 }
 var ticks = (from, to) => Array.from({ length: 25 }, (_2, h3) => h3).filter((h3) => h3 % 3 === 0 && h3 >= from && h3 <= to);
 var hourTitle = (card, h3, v2, label = "") => `${label ? `${label}, ` : ""}${h3}\u2013${h3 + 1}: ${card._formatNumberOnly(v2)} kWh`;
+function sunTimes(card) {
+  const a3 = card.config.show_sun && card.hass.states["sun.sun"]?.attributes;
+  if (!a3) return null;
+  const today = (/* @__PURE__ */ new Date()).toDateString();
+  const hour = (value) => {
+    const next = new Date(value);
+    const date = [next, new Date(next - 864e5)].find((d3) => d3.toDateString() === today);
+    return date ? date.getHours() + date.getMinutes() / 60 : NaN;
+  };
+  const [dawn, rise, set, dusk] = [a3.next_dawn, a3.next_rising, a3.next_setting, a3.next_dusk].map(hour);
+  return dawn <= rise && rise < set && set <= dusk ? { dawn, rise, set, dusk } : null;
+}
+function sunFacts(card, sun) {
+  if (!sun) return "";
+  const time = (h3) => new Date(2e3, 0, 1, 0, Math.round(h3 * 60)).toLocaleTimeString(card.hass.locale?.language, { hour: "2-digit", minute: "2-digit" });
+  const icon = (up) => b2`<svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">${w`<path d="M2 20H22M6 20A6 6 0 0 1 18 20M12 ${up ? "10V3M9 6L12 3L15 6" : "3V10M9 7L12 10L15 7"}"></path>`}</svg>`;
+  return b2`
+    <span class="fact">${icon(true)}<b>${time(sun.rise)}</b> (${time(sun.dawn)})</span>
+    <span class="fact">${icon(false)}<b>${time(sun.set)}</b> (${time(sun.dusk)})</span>`;
+}
 function renderRange(card, forecast, maxValue) {
   const c4 = card.config;
   const unit = card._scaleUnit();
@@ -4135,8 +4156,19 @@ function renderClock(card, forecast) {
     const [x2, y22] = polar(200, 200, 170, to);
     return `M${x1} ${y1}A170 170 0 ${to - from > Math.PI ? 1 : 0} 1 ${x2} ${y22}`;
   };
+  const sun = sunTimes(card);
+  const sector = (a3, b3, name) => {
+    const large = b3 - a3 > 12 ? 1 : 0;
+    const [[x1, y1], [x2, y22], [x3, y3], [x4, y4]] = [polar(200, 200, 160, angle(a3)), polar(200, 200, 160, angle(b3)), polar(200, 200, 72, angle(b3)), polar(200, 200, 72, angle(a3))];
+    return w`<path class="${name}" d="M${x1} ${y1}A160 160 0 ${large} 1 ${x2} ${y22}L${x3} ${y3}A72 72 0 ${large} 0 ${x4} ${y4}Z"></path>`;
+  };
+  const horizon = (h3) => {
+    const [[x1, y1], [x2, y22]] = [polar(200, 200, 72, angle(h3)), polar(200, 200, 160, angle(h3))];
+    return w`<line class="horizon" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y22}" stroke="${c4.forecast_color}"></line>`;
+  };
   return b2`
     <svg class="clock" viewBox="0 0 400 400" role="img" aria-label="${card._localize("forecast")}">
+      ${sun ? [sector(sun.dusk, sun.dawn + 24, "dark"), sector(sun.dawn, sun.rise, "twilight"), sector(sun.set, sun.dusk, "twilight"), horizon(sun.rise), horizon(sun.set)] : ""}
       <circle cx="200" cy="200" r="72" class="line"></circle>
       <circle cx="200" cy="200" r="160" class="line"></circle>
       ${hours.map((v2, h3) => {
@@ -4157,6 +4189,7 @@ function renderClock(card, forecast) {
     <div class="facts">
       ${best >= 0 ? b2`<span class="fact"><i style="background: var(--primary-color, #03a9f4)"></i>${card._localize("best").replace("{n}", count)} <b>${best}–${best + count}</b></span>` : ""}
       ${card._renderFacts()}
+      ${sunFacts(card, sun)}
     </div>`;
 }
 function renderCurve(card, forecast) {
@@ -4164,7 +4197,10 @@ function renderCurve(card, forecast) {
   const hours = today && card._hourly(today);
   if (!hours) return notice(card, "no_hourly");
   const c4 = card.config;
-  const { from, to } = sunnyHours(card, forecast);
+  const lit = sunnyHours(card, forecast);
+  const sun = sunTimes(card);
+  const from = sun ? Math.min(lit.from, Math.floor(sun.dawn)) : lit.from;
+  const to = sun ? Math.max(lit.to, Math.ceil(sun.dusk)) : lit.to;
   const now = /* @__PURE__ */ new Date();
   const nowHour = now.getHours() + now.getMinutes() / 60;
   const actual2 = card._actualByHour();
@@ -4179,6 +4215,8 @@ function renderCurve(card, forecast) {
   const levels2 = Array.from({ length: Math.round(max / step) + 1 }, (_2, i5) => i5 * step);
   return b2`
     <svg class="chart" viewBox="0 0 400 190" role="img" aria-label="${card._localize("forecast")}">
+      ${sun ? [[from, sun.dawn, "dark"], [sun.dawn, sun.rise, "twilight"], [sun.set, sun.dusk, "twilight"], [sun.dusk, to, "dark"]].map(([a3, b3, name]) => w`<rect class="${name}" x="${x2(a3)}" y="22" width="${num(x2(b3) - x2(a3))}" height="146"></rect>`) : ""}
+      ${sun ? [sun.rise, sun.set].map((h3) => w`<line class="horizon" x1="${x2(h3)}" x2="${x2(h3)}" y1="22" y2="168" stroke="${c4.forecast_color}"></line>`) : ""}
       ${levels2.map((v2) => w`<line class="line" x1="34" x2="392" y1="${y3(v2)}" y2="${y3(v2)}"></line><text x="28" y="${y3(v2) + 4}" text-anchor="end">${card._formatNumberOnly(v2, step < 1 ? 1 : 0)}</text>`)}
       <text x="0" y="10">kWh</text>
       ${hours.low && hours.high ? w`<path d="M${[...points(hours.high), ...points(hours.low).reverse()].join("L")}Z" fill="${c4.forecast_color}" opacity="0.25"></path>` : w`<path d="M${x2(from + 0.5)} ${y3(0)}L${line.join("L")}L${x2(to - 0.5)} ${y3(0)}Z" fill="${c4.forecast_color}" opacity="0.25"></path>`}
@@ -4189,7 +4227,7 @@ function renderCurve(card, forecast) {
       ${ticks(from, to).map((h3) => w`<text x="${x2(h3)}" y="186" text-anchor="middle">${h3}</text>`)}
       ${hours.value.map((v2, h3) => h3 >= from && h3 < to ? w`<rect x="${x2(h3)}" y="14" width="${num(358 / (to - from))}" height="154" fill="transparent"><title>${hourTitle(card, h3, v2, card._localize("forecast"))}${actual2 && h3 < now.getHours() ? `, ${c4.actual_label || card._localize("actual")}: ${card._formatNumberOnly(actual2[h3])} kWh` : ""}</title></rect>` : "")}
     </svg>
-    ${facts(card)}`;
+    <div class="facts">${card._renderFacts()}${sunFacts(card, sun)}</div>`;
 }
 function renderHeatmap(card, forecast) {
   const { days, known, from, to } = sunnyHours(card, forecast);
@@ -4272,6 +4310,10 @@ var layoutStyles = i`
   .line { fill: none; stroke: var(--divider-color, #eee); }
   .ray { stroke-width: 13; stroke-linecap: round; }
   .night { fill: var(--secondary-text-color); opacity: 0.6; }
+  .dark { fill: var(--primary-text-color); opacity: 0.16; }
+  .twilight { fill: var(--primary-text-color); opacity: 0.07; }
+  .horizon { stroke-width: 2; }
+  .sun-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; margin-right: 0.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .best { fill: none; stroke: var(--primary-color, #03a9f4); stroke-width: 6; stroke-linecap: round; }
   .hand-gap { stroke: var(--card-background-color, white); stroke-width: 6; }
   .hand { stroke: var(--primary-text-color); stroke-width: 2.5; stroke-linecap: round; }

@@ -17,6 +17,30 @@ function sunnyHours(card, forecast) {
 const ticks = (from, to) => Array.from({ length: 25 }, (_, h) => h).filter(h => h % 3 === 0 && h >= from && h <= to);
 const hourTitle = (card, h, v, label = '') => `${label ? `${label}, ` : ''}${h}–${h + 1}: ${card._formatNumberOnly(v)} kWh`;
 
+// Dawn, sunrise, sunset and dusk of today as hours, from the sun entity; null if one of them is missing.
+// The entity only knows the next events. Those already over today are taken from tomorrow, a day earlier.
+function sunTimes(card) {
+  const a = card.config.show_sun && card.hass.states['sun.sun']?.attributes;
+  if (!a) return null;
+  const today = new Date().toDateString();
+  const hour = value => {
+    const next = new Date(value);
+    const date = [next, new Date(next - 864e5)].find(d => d.toDateString() === today);
+    return date ? date.getHours() + date.getMinutes() / 60 : NaN;
+  };
+  const [dawn, rise, set, dusk] = [a.next_dawn, a.next_rising, a.next_setting, a.next_dusk].map(hour);
+  return dawn <= rise && rise < set && set <= dusk ? { dawn, rise, set, dusk } : null;
+}
+
+function sunFacts(card, sun) {
+  if (!sun) return '';
+  const time = h => new Date(2000, 0, 1, 0, Math.round(h * 60)).toLocaleTimeString(card.hass.locale?.language, { hour: '2-digit', minute: '2-digit' });
+  const icon = up => html`<svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">${svg`<path d="M2 20H22M6 20A6 6 0 0 1 18 20M12 ${up ? '10V3M9 6L12 3L15 6' : '3V10M9 7L12 10L15 7'}"></path>`}</svg>`;
+  return html`
+    <span class="fact">${icon(true)}<b>${time(sun.rise)}</b> (${time(sun.dawn)})</span>
+    <span class="fact">${icon(false)}<b>${time(sun.set)}</b> (${time(sun.dusk)})</span>`;
+}
+
 // ---------- range: low to high estimate per day ----------
 
 export function renderRange(card, forecast, maxValue) {
@@ -104,8 +128,20 @@ export function renderClock(card, forecast) {
     return `M${x1} ${y1}A170 170 0 ${to - from > Math.PI ? 1 : 0} 1 ${x2} ${y2}`;
   };
 
+  const sun = sunTimes(card);
+  const sector = (a, b, name) => {
+    const large = b - a > 12 ? 1 : 0;
+    const [[x1, y1], [x2, y2], [x3, y3], [x4, y4]] = [polar(200, 200, 160, angle(a)), polar(200, 200, 160, angle(b)), polar(200, 200, 72, angle(b)), polar(200, 200, 72, angle(a))];
+    return svg`<path class="${name}" d="M${x1} ${y1}A160 160 0 ${large} 1 ${x2} ${y2}L${x3} ${y3}A72 72 0 ${large} 0 ${x4} ${y4}Z"></path>`;
+  };
+  const horizon = h => {
+    const [[x1, y1], [x2, y2]] = [polar(200, 200, 72, angle(h)), polar(200, 200, 160, angle(h))];
+    return svg`<line class="horizon" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.forecast_color}"></line>`;
+  };
+
   return html`
     <svg class="clock" viewBox="0 0 400 400" role="img" aria-label="${card._localize('forecast')}">
+      ${sun ? [sector(sun.dusk, sun.dawn + 24, 'dark'), sector(sun.dawn, sun.rise, 'twilight'), sector(sun.set, sun.dusk, 'twilight'), horizon(sun.rise), horizon(sun.set)] : ''}
       <circle cx="200" cy="200" r="72" class="line"></circle>
       <circle cx="200" cy="200" r="160" class="line"></circle>
       ${hours.map((v, h) => {
@@ -128,6 +164,7 @@ export function renderClock(card, forecast) {
     <div class="facts">
       ${best >= 0 ? html`<span class="fact"><i style="background: var(--primary-color, #03a9f4)"></i>${card._localize('best').replace('{n}', count)} <b>${best}–${best + count}</b></span>` : ''}
       ${card._renderFacts()}
+      ${sunFacts(card, sun)}
     </div>`;
 }
 
@@ -138,7 +175,10 @@ export function renderCurve(card, forecast) {
   const hours = today && card._hourly(today);
   if (!hours) return notice(card, 'no_hourly');
   const c = card.config;
-  const { from, to } = sunnyHours(card, forecast);
+  const lit = sunnyHours(card, forecast);
+  const sun = sunTimes(card);
+  const from = sun ? Math.min(lit.from, Math.floor(sun.dawn)) : lit.from;
+  const to = sun ? Math.max(lit.to, Math.ceil(sun.dusk)) : lit.to;
   const now = new Date();
   const nowHour = now.getHours() + now.getMinutes() / 60;
   const actual = card._actualByHour();
@@ -154,6 +194,8 @@ export function renderCurve(card, forecast) {
 
   return html`
     <svg class="chart" viewBox="0 0 400 190" role="img" aria-label="${card._localize('forecast')}">
+      ${sun ? [[from, sun.dawn, 'dark'], [sun.dawn, sun.rise, 'twilight'], [sun.set, sun.dusk, 'twilight'], [sun.dusk, to, 'dark']].map(([a, b, name]) => svg`<rect class="${name}" x="${x(a)}" y="22" width="${num(x(b) - x(a))}" height="146"></rect>`) : ''}
+      ${sun ? [sun.rise, sun.set].map(h => svg`<line class="horizon" x1="${x(h)}" x2="${x(h)}" y1="22" y2="168" stroke="${c.forecast_color}"></line>`) : ''}
       ${levels.map(v => svg`<line class="line" x1="34" x2="392" y1="${y(v)}" y2="${y(v)}"></line><text x="28" y="${y(v) + 4}" text-anchor="end">${card._formatNumberOnly(v, step < 1 ? 1 : 0)}</text>`)}
       <text x="0" y="10">kWh</text>
       ${hours.low && hours.high
@@ -166,7 +208,7 @@ export function renderCurve(card, forecast) {
       ${ticks(from, to).map(h => svg`<text x="${x(h)}" y="186" text-anchor="middle">${h}</text>`)}
       ${hours.value.map((v, h) => h >= from && h < to ? svg`<rect x="${x(h)}" y="14" width="${num(358 / (to - from))}" height="154" fill="transparent"><title>${hourTitle(card, h, v, card._localize('forecast'))}${actual && h < now.getHours() ? `, ${c.actual_label || card._localize('actual')}: ${card._formatNumberOnly(actual[h])} kWh` : ''}</title></rect>` : '')}
     </svg>
-    ${facts(card)}`;
+    <div class="facts">${card._renderFacts()}${sunFacts(card, sun)}</div>`;
 }
 
 // ---------- heatmap: days as rows, hours as columns ----------
@@ -257,6 +299,10 @@ export const layoutStyles = css`
   .line { fill: none; stroke: var(--divider-color, #eee); }
   .ray { stroke-width: 13; stroke-linecap: round; }
   .night { fill: var(--secondary-text-color); opacity: 0.6; }
+  .dark { fill: var(--primary-text-color); opacity: 0.16; }
+  .twilight { fill: var(--primary-text-color); opacity: 0.07; }
+  .horizon { stroke-width: 2; }
+  .sun-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; margin-right: 0.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .best { fill: none; stroke: var(--primary-color, #03a9f4); stroke-width: 6; stroke-linecap: round; }
   .hand-gap { stroke: var(--card-background-color, white); stroke-width: 6; }
   .hand { stroke: var(--primary-text-color); stroke-width: 2.5; stroke-linecap: round; }
