@@ -32,10 +32,16 @@ function sunTimes(card) {
   return dawn <= rise && rise < set && set <= dusk ? { dawn, rise, set, dusk } : null;
 }
 
+// Half sun on the horizon with an arrow, in a box of 24 by 24.
+const sunIcon = up => `M2 20H22M6 20A6 6 0 0 1 18 20M12 ${up ? '10V3M9 6L12 3L15 6' : '3V10M9 7L12 10L15 7'}`;
+
+// The same symbol on the sunrise or sunset line of a drawing.
+const sunMark = (x, y, up, color) => svg`<circle class="sun-back" cx="${x}" cy="${y}" r="15"></circle><path class="sun-mark" d="${sunIcon(up)}" transform="translate(${num(x - 12)} ${num(y - 12.5)})" stroke="${color}"></path>`;
+
 function sunFacts(card, sun) {
   if (!sun) return '';
   const time = h => new Date(2000, 0, 1, 0, Math.round(h * 60)).toLocaleTimeString(card.hass.locale?.language, { hour: '2-digit', minute: '2-digit' });
-  const icon = up => html`<svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">${svg`<path d="M2 20H22M6 20A6 6 0 0 1 18 20M12 ${up ? '10V3M9 6L12 3L15 6' : '3V10M9 7L12 10L15 7'}"></path>`}</svg>`;
+  const icon = up => html`<svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">${svg`<path d="${sunIcon(up)}"></path>`}</svg>`;
   return html`
     <span class="fact">${icon(true)}<b>${time(sun.rise)}</b> (${time(sun.dawn)})</span>
     <span class="fact">${icon(false)}<b>${time(sun.set)}</b> (${time(sun.dusk)})</span>`;
@@ -134,14 +140,14 @@ export function renderClock(card, forecast) {
     const [[x1, y1], [x2, y2], [x3, y3], [x4, y4]] = [polar(200, 200, 160, angle(a)), polar(200, 200, 160, angle(b)), polar(200, 200, 72, angle(b)), polar(200, 200, 72, angle(a))];
     return svg`<path class="${name}" d="M${x1} ${y1}A160 160 0 ${large} 1 ${x2} ${y2}L${x3} ${y3}A72 72 0 ${large} 0 ${x4} ${y4}Z"></path>`;
   };
-  const horizon = h => {
+  const horizon = (h, up) => {
     const [[x1, y1], [x2, y2]] = [polar(200, 200, 72, angle(h)), polar(200, 200, 160, angle(h))];
-    return svg`<line class="horizon" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.forecast_color}"></line>`;
+    return svg`<line class="horizon" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.forecast_color}"></line>${sunMark(...polar(200, 200, 136, angle(h)), up, c.forecast_color)}`;
   };
 
   return html`
     <svg class="clock" viewBox="0 0 400 400" role="img" aria-label="${card._localize('forecast')}">
-      ${sun ? [sector(sun.dusk, sun.dawn + 24, 'dark'), sector(sun.dawn, sun.rise, 'twilight'), sector(sun.set, sun.dusk, 'twilight'), horizon(sun.rise), horizon(sun.set)] : ''}
+      ${sun ? [sector(sun.dusk, sun.dawn + 24, 'dark'), sector(sun.dawn, sun.rise, 'twilight'), sector(sun.set, sun.dusk, 'twilight'), horizon(sun.rise, true), horizon(sun.set, false)] : ''}
       <circle cx="200" cy="200" r="72" class="line"></circle>
       <circle cx="200" cy="200" r="160" class="line"></circle>
       ${hours.map((v, h) => {
@@ -198,6 +204,7 @@ export function renderCurve(card, forecast) {
       ${sun ? [sun.rise, sun.set].map(h => svg`<line class="horizon" x1="${x(h)}" x2="${x(h)}" y1="22" y2="168" stroke="${c.forecast_color}"></line>`) : ''}
       ${levels.map(v => svg`<line class="line" x1="34" x2="392" y1="${y(v)}" y2="${y(v)}"></line><text x="28" y="${y(v) + 4}" text-anchor="end">${card._formatNumberOnly(v, step < 1 ? 1 : 0)}</text>`)}
       <text x="0" y="10">kWh</text>
+      ${sun ? [sunMark(x(sun.rise), 42, true, c.forecast_color), sunMark(x(sun.set), 42, false, c.forecast_color)] : ''}
       ${hours.low && hours.high
         ? svg`<path d="M${[...points(hours.high), ...points(hours.low).reverse()].join('L')}Z" fill="${c.forecast_color}" opacity="0.25"></path>`
         : svg`<path d="M${x(from + 0.5)} ${y(0)}L${line.join('L')}L${x(to - 0.5)} ${y(0)}Z" fill="${c.forecast_color}" opacity="0.25"></path>`}
@@ -302,6 +309,8 @@ export const layoutStyles = css`
   .dark { fill: var(--primary-text-color); opacity: 0.16; }
   .twilight { fill: var(--primary-text-color); opacity: 0.07; }
   .horizon { stroke-width: 2; }
+  .sun-back { fill: var(--card-background-color, white); }
+  .sun-mark { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .sun-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; margin-right: 0.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .best { fill: none; stroke: var(--primary-color, #03a9f4); stroke-width: 6; stroke-linecap: round; }
   .hand-gap { stroke: var(--card-background-color, white); stroke-width: 6; }
